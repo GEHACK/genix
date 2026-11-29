@@ -5,6 +5,7 @@ _: {
     ../../modules/judgehost
     ../../modules/teammachine/geproxy.nix
     ../../modules/teammachine/netboot.nix
+    ../../modules/utility/desktop.nix
   ];
 
   judgehost.cores = [ 2 ];
