@@ -191,7 +191,7 @@ in
   sops.templates."judgehost-restapi" = {
     owner = "domjudge";
     group = "domjudge";
-    mode = "0600";
+    mode = "0640";
     content = ''
       # default ${dj_url}/api judgehost FTzU6x65bLyUoigGA6crknhcf8ahwdWt
       default ${dj_url}/api judgehost early-headway-mustard-concrete-diploma
