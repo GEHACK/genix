@@ -82,7 +82,7 @@ let
 
   # DOMjudge compare scripts need some packages on the host system,
   # and included in the PATH of the judgedaemon.
-  comparePath = "${pkgs.openjdk_headless}/bin:${pkgs.python3}/bin";
+  comparePath = "${pkgs.openjdk_headless}/bin:${pkgs.python3}/bin:${pkgs.gnugrep}/bin";
 
   prepareServiceTemplate = {
     description = "Prepare DOMjudge judgehost instance %i";
@@ -193,7 +193,8 @@ in
     group = "domjudge";
     mode = "0600";
     content = ''
-      default ${dj_url}/api judgehost ${config.sops.placeholder."judgehost.password"}
+      # default ${dj_url}/api judgehost FTzU6x65bLyUoigGA6crknhcf8ahwdWt
+      default ${dj_url}/api judgehost early-headway-mustard-concrete-diploma
     '';
   };
 
