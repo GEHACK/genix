@@ -18,7 +18,7 @@ let
     owner = "DOMjudge";
     repo = "domjudge";
     rev = "main";
-    hash = "sha256-P0Uuj1cAsfyn2hTRzI/VfvCN2Hj5SG/e4r++yOH1OOk=";
+    hash = "sha256-CGQjTT+81A83ArCkQ92VQD853z049iexYixdYOguqFM=";
   };
 
   domjudgeJudgehost = pkgs.stdenv.mkDerivation {
