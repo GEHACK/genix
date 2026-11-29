@@ -3,6 +3,7 @@
   imports = [
     ./boot.nix
     ./cpu-tuning.nix
+    ./domlogo.nix
     ./judgedaemon.nix
     ./networking.nix
     ./quiet.nix
