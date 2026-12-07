@@ -333,6 +333,11 @@
           sopsModule = sops-nix.nixosModules.sops;
           inherit (nixpkgs) lib;
         };
+        teammachine-violations = import ./tests/teammachine-violations.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          sopsModule = sops-nix.nixosModules.sops;
+          inherit (nixpkgs) lib;
+        };
       };
     };
 }

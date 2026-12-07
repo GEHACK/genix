@@ -58,6 +58,9 @@ in
 
     nftables = {
       enable = true;
+      preCheckRuleset = ''
+        sed -E 's/skuid "team"/skuid "nobody"/' -i ruleset.conf
+      '';
       checkRuleset = true;
       ruleset = ''
         flush ruleset
@@ -92,6 +95,7 @@ in
                 ip daddr 224.0.0.251 udp dport 5353 accept comment "mdns"
                 ip daddr ${geproxy} tcp dport ${set toGeproxy.tcp} accept
                 ip daddr ${geproxy} udp dport ${set toGeproxy.udp} accept
+                meta skuid "team" limit rate 20/second burst 100 packets log prefix "gehack-egress: "
             }
         }
       '';

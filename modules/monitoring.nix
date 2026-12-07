@@ -42,9 +42,18 @@ in
         }
       }
 
+      loki.relabel "journal" {
+        forward_to = []
+        rule {
+          source_labels = ["__journal__systemd_unit"]
+          target_label  = "unit"
+        }
+      }
+
       loki.source.journal "journal" {
-        labels     = { "host" = constants.hostname, "machine" = string.trim_space(local.file.machine_id.content) }
-        forward_to = [loki.write.geproxy.receiver]
+        labels        = { "host" = constants.hostname, "machine" = string.trim_space(local.file.machine_id.content) }
+        forward_to    = [loki.write.geproxy.receiver]
+        relabel_rules = loki.relabel.journal.rules
       }
 
       loki.write "geproxy" {

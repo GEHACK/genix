@@ -68,6 +68,13 @@ let
       net.internet != "never"
     ) ''iifname "${net.bridge}" oifname "${uplink.interface}" ip saddr ${net.subnet} masquerade'';
 
+  egressLog =
+    _: net:
+    let
+      reserved = lib.mapAttrsToList (_: r: r.ip) net.dhcp.reservations;
+    in
+    lib.optional (net.internet != "always") ''iifname "${net.bridge}" ${lib.optionalString (reserved != [ ]) "ip saddr != ${set reserved} "}limit rate 20/second burst 100 packets log prefix "gehack-egress: "'';
+
   killSwitches = rules (
     name: net: lib.optional (net.internet == "switchable") "chain ${name}_inet { }"
   ) networks;
@@ -109,6 +116,7 @@ in
           ct state invalid drop
 
           ${rules forward networks}
+          ${rules egressLog networks}
         }
 
         chain output {
