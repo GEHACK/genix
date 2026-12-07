@@ -13,10 +13,10 @@ Applies to `hosts/*/` (all six hosts) and the host-facing rules of `modules/cds/
 | cds | `/dev/nvme0n1` | `450G` |
 | judgehost | `/dev/vda` | `450G` |
 | utility | `/dev/nvme0n1` | `100%` of `imageSize = "16G"` |
-| geproxy | `/dev/sda` + `/dev/sdb` | `100%` on mdraid1 `root_raid` |
+| geproxy | `/dev/sda` | `100%`; `/dev/sdb` is btrfs `/srv/backups` |
 
-- Keep the fixed root sizes: the rest of the disk stays unallocated on purpose, for faster imaging.
-- geproxy: ESP mountpoints `/boot` (sda) and `/boot-fallback` (sdb) must match `mirroredBoots` in `modules/geproxy/boot.nix`; change both or neither.
+- Keep the fixed root sizes on the other hosts: the rest of the disk stays unallocated on purpose, for faster imaging. teammachine takes the whole disk.
+- geproxy: `/dev/sdb` holds the teammachine home backups (`modules/geproxy/backups.nix`); there is no raid and no fallback boot disk.
 - Every host except the ISO needs the shared age key at `/etc/sops/hostkey` (`modules/sops.nix`). Nothing in the repo provisions it (`modules/image.nix` only passes it into the utility image), and without it no secret decrypts, including the `neededForUsers` `hashed-password`.
 - Keep hostname `cds`: geproxy's default upstream is `cds.local` (`modules/geproxy/cds.nix`), announced by Avahi (`modules/cds/mdns.nix`). teammachine and judgehost get `networking.hostName` from their role `networking.nix`; do not set it in their host files.
 - `fanout_pubkey` (geproxy's deploy relay) is a root key on teammachine, utility, judgehost (`modules/judgehost/users.nix`), cds and the ISO; only geproxy lacks it. A new host deployed through fanout needs it in its role `users.nix`.
