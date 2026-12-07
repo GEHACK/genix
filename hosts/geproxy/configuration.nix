@@ -1,5 +1,6 @@
 {
   geproxy_ip,
+  loom_url,
   contest_subnet,
   admin_ip,
   admin_subnet,
@@ -149,6 +150,13 @@ in
   };
 
   home-manager.users.gehack.teammachine.neovim.enable = true;
+
+  monitoring.enable = true;
+  violations = {
+    enable = true;
+    role = "router";
+    loomUrl = loom_url;
+  };
 
   hardware.enableRedistributableFirmware = true;
 

@@ -7,5 +7,6 @@ _: {
     ./sops.nix
     ./ssh.nix
     ./users.nix
+    ./violations
   ];
 }

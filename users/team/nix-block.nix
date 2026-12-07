@@ -9,6 +9,7 @@ let
   ];
 
   blockScript = pkgs.writeShellScript "nix-disabled" ''
+    ${pkgs.util-linux}/bin/logger -t gehack-nix-block -- "$(basename "$0") $*" || true
     echo "Nix commands are disabled for this account." >&2
     exit 1
   '';

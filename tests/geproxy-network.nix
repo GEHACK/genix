@@ -235,6 +235,7 @@ pkgs.testers.runNixOSTest {
 
     with subtest("contest internet is switchable, including upstream DNS"):
       contest.fail("curl -s --max-time 5 http://${upstreamIp}")
+      geproxy.wait_until_succeeds("journalctl -k -o cat | grep -q 'gehack-egress: .*DST=${upstreamIp}'")
       contest.fail("dig +time=2 +tries=1 example.test | grep -q ${upstreamIp}")
       geproxy.succeed("enable-internet")
       contest.succeed("curl -s --max-time 5 http://${upstreamIp}")
