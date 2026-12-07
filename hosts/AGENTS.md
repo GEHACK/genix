@@ -9,7 +9,7 @@ Applies to `hosts/*/` (all six hosts) and the host-facing rules of `modules/cds/
 
 | Host | Device | Root |
 |---|---|---|
-| teammachine | `/dev/nvme0n1` | `100G` |
+| teammachine | `/dev/nvme0n1` | `100%` (btrfs) |
 | cds | `/dev/nvme0n1` | `450G` |
 | judgehost | `/dev/vda` | `450G` |
 | utility | `/dev/nvme0n1` | `100%` of `imageSize = "16G"` |

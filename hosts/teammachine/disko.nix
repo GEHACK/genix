@@ -1,3 +1,9 @@
+let
+  mountOptions = [
+    "compress=zstd"
+    "noatime"
+  ];
+in
 {
   disko.devices = {
     disk = {
@@ -18,11 +24,26 @@
               };
             };
             root = {
-              size = "100G";
+              size = "100%";
               content = {
-                type = "filesystem";
-                format = "ext4";
-                mountpoint = "/";
+                type = "btrfs";
+                mountpoint = "/btrfs";
+                inherit mountOptions;
+                subvolumes = {
+                  root = {
+                    mountpoint = "/";
+                    inherit mountOptions;
+                  };
+                  team = {
+                    mountpoint = "/home/team";
+                    inherit mountOptions;
+                  };
+                  nix = {
+                    mountpoint = "/nix";
+                    inherit mountOptions;
+                  };
+                  snapshots = { };
+                };
               };
             };
           };
