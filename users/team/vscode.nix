@@ -61,8 +61,11 @@ in
           "C_Cpp.default.cppStandard" = "gnu++23";
           "C_Cpp.default.intelliSenseMode" = "linux-gcc-x64";
 
-          # compiler args surfaced in IntelliSense
+          # compiler args surfaced in IntelliSense; cpptools also copies them into the
+          # "C/C++: g++ build active file" task it generates for the debugger, which
+          # would otherwise compile at gcc's default standard (gnu++17)
           "C_Cpp.default.compilerArgs" = [
+            "-std=gnu++23"
             "-Wall"
             "-Wextra"
             "-Wpedantic"
