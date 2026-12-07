@@ -44,6 +44,7 @@
       trackpad.enable = true;
     };
     usbguard.enable = true;
+    backup.enable = true;
   };
 
   hardware = {

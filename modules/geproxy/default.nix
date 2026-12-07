@@ -15,6 +15,7 @@ let
 in
 {
   imports = [
+    ./backups.nix
     ./balloons.nix
     ./boot.nix
     ./build-host.nix

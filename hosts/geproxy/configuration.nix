@@ -125,6 +125,7 @@ in
       };
     };
 
+    backups.enable = true;
     tunnel.enable = true;
 
     loomDns.enable = true;

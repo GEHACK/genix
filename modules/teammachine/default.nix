@@ -1,5 +1,6 @@
 _: {
   imports = [
+    ./backup.nix
     ./boot.nix
     ./desktop.nix
     ./geproxy.nix
