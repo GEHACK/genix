@@ -243,11 +243,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796759817,
-        "narHash": "sha256-Ub2Rban3Mdb6lR+aRqu+0VS3chyXzazr2UuyvdXmh4Q=",
+        "lastModified": 1796764764,
+        "narHash": "sha256-D0PONw/2mrv6aFm61QGmMJ0SxltK6bSCheg6mXJjP94=",
         "owner": "GEHACK",
         "repo": "icpc-tools-nix",
-        "rev": "522fab26e8ac2581f604bf3ca20ce5be988dc404",
+        "rev": "e87f53a5ba61877aead0668555ac5f9582a6c83a",
         "type": "github"
       },
       "original": {
