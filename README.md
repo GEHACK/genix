@@ -98,9 +98,9 @@ Disk layout uses RAID1 mdadm with dual GRUB mirrors (`geproxy.raidBoot.enable`).
 One plain GNOME machine for the admin desk that replaces the separate scoreboard and balloons kiosks. Plug it into the admin network: `balloons.gehack.nl` is only exposed there.
 
 - Log in as `gehack` at GDM; once in, screen blanking, locking and sleep are off, and closing the lid does nothing, so it can run lid-closed on a projector
-- Launchers in the app grid, pinned to the dash, also on `PATH` as `scoreboard`, `coachview` and `balloons`:
+- Launchers in the app grid, pinned to the dash. Scoreboard Presentation, Presentation Admin, Resolver and Balloons are installed for `gehack` only (also on `PATH` as `scoreboard`, `presadmin`, `resolver` and `balloons`). Coach View is installed for everyone and is the only launcher the `guest` user gets, next to Firefox:
   - **Scoreboard Presentation** starts the ICPC presentation client (from the [`icpc-presentation`](https://github.com/GEHACK/icpc-presentation-nix) flake input) against the Contest Data Server at `https://cds.gehack.nl:8443` (`utility.presentation.cdsUrl`, defaulted from the `cds_port` specialArg), with CDS credentials read from sops at launch
-  - **Coach View** starts the ICPC Coach View (`icpc-coachview` from the same flake input) against the same contest, logged in as the CDS `live` account (`cds.analyst.password` in sops); extra arguments such as `--display 2` are passed through
+  - **Coach View** (`coachview` on `PATH`) starts the ICPC Coach View (`icpc-coachview` from the same flake input) against the same contest, logged in as the CDS `live` account (`cds.analyst.password` in sops, group `coachview`, which `guest` is in so it can read only that secret); extra arguments such as `--display 2` are passed through
   - **Balloons** opens `https://balloons.gehack.nl` (`utility.balloons.url`) in a chromeless, full-screen Chromium (`--app=`; F11 leaves full screen). Its profile lives in `$XDG_RUNTIME_DIR`, so every login starts clean
 - Root accepts `fanout_pubkey`, so geproxy can deploy to it
 

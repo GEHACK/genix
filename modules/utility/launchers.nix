@@ -139,38 +139,59 @@ in
       "cds.presentation-client.password".owner = "gehack";
       "cds.presadmin.password".owner = "gehack";
       "cds.admin.password".owner = "gehack";
-      "cds.analyst.password".owner = "gehack";
+      "cds.analyst.password" = {
+        owner = "gehack";
+        group = "coachview";
+        mode = "0440";
+      };
     };
 
-    # On PATH too, so they start from a terminal as `scoreboard`, `presadmin`,
-    # `resolver`, `coachview` and `balloons`.
-    environment.systemPackages = [
-      scoreboard
-      presadmin
-      resolver
-      coachview
-      balloons
-      presentation-launcher
-      presadmin-launcher
-      resolver-launcher
-      coachview-launcher
-      balloons-launcher
+    users.groups.coachview = { };
+
+    # Admin tools are installed for gehack only, so the guest account neither
+    # sees nor can start them. On PATH as `scoreboard`, `presadmin`, `resolver`
+    # and `balloons`.
+    users.users = lib.mkMerge [
+      {
+        gehack.packages = [
+          scoreboard
+          presadmin
+          resolver
+          balloons
+          presentation-launcher
+          presadmin-launcher
+          resolver-launcher
+          balloons-launcher
+        ];
+      }
+      (lib.mkIf config.utility.guest.enable { guest.extraGroups = [ "coachview" ]; })
     ];
 
-    # GNOME has no desktop icons, so the launchers are pinned to the dash.
+    environment.systemPackages = [
+      coachview
+      coachview-launcher
+    ];
+
+    # GNOME has no desktop icons, so the launchers are pinned to the dash. The
+    # system default is what the guest gets; gehack overrides it.
     programs.dconf.profiles.user.databases = [
       {
         settings."org/gnome/shell".favorite-apps = [
-          "gehack-presentation.desktop"
-          "gehack-presadmin.desktop"
-          "gehack-resolver.desktop"
           "gehack-coachview.desktop"
-          "gehack-balloons.desktop"
           "firefox.desktop"
-          "org.gnome.Terminal.desktop"
-          "org.gnome.Nautilus.desktop"
         ];
       }
+    ];
+
+    home-manager.users.gehack.dconf.settings."org/gnome/shell".favorite-apps = [
+      "gehack-presentation.desktop"
+      "gehack-presadmin.desktop"
+      "gehack-resolver.desktop"
+      "gehack-coachview.desktop"
+      "gehack-balloons.desktop"
+      "firefox.desktop"
+      "org.gnome.Terminal.desktop"
+      "org.gnome.Nautilus.desktop"
     ];
   };
 }
