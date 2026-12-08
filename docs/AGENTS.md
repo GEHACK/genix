@@ -13,7 +13,8 @@ Applies to `docs/`: the public contestant site (`docs/CNAME`), a Jekyll site on 
   - Keyboard layouts ↔ `activeKeyboards` in `users/team/gnome.nix`; default printer name **printer** ↔ `ensureDefaultPrinter` in `modules/teammachine/printer.nix`.
   - Command-line tools list in `docs/index.md` ↔ `users/team/misc-packages.nix` (and `vim-full` in `users/team/ides.nix` for gvim).
   - JetBrains "IdeaVim off by default" ↔ `ideaVimOff` in `users/team/ides.nix`.
-- `docs/build.md` calls the ISO "the same" system as a real team machine; it is a fork (GDM instead of the greeter, no printer, trackpad toggle, usbguard, streams or remote desktop). Check `hosts/teammachine-iso/configuration.nix` before describing a teammachine feature there.
+  - "Typing is counted, not recorded" ↔ `modules/teammachine/typing-stats.nix` and `assets/typing-stats.py`: counters only, never key codes or text.
+- `docs/build.md` calls the ISO "the same" system as a real team machine; it is a fork (GDM instead of the greeter, no printer, trackpad toggle, usbguard, streams, typing counters or remote desktop). Check `hosts/teammachine-iso/configuration.nix` before describing a teammachine feature there.
 
 ## Traps
 - Keep the empty `---`/`---` front matter at the top of `docs/assets/css/style.scss`; without it Jekyll does not process the Sass and the theme overrides vanish.

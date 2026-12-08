@@ -163,5 +163,8 @@ $ lp solution.cpp
   GEHACK volunteer if your machine needs a restart.
 - **WiFi and Bluetooth are disabled.**
 - **Your screen and webcam are streamed** to the contest organisation.
+- **Typing is counted, not recorded**: the machine counts how many keys you press per
+  minute (never which keys, and never what you type) and sends only that number to the
+  contest organisation.
 - **Nix commands are disabled** for the contest account; everything you need is already
   installed.

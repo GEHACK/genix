@@ -18,6 +18,7 @@ Applies to `modules/teammachine/`: the contestant laptop role. Single files are 
 
 ## Traps
 - `lockdown.nix` is deliberately not imported by `teammachine-iso`: the public ISO keeps power-off and USB mounting.
+- `typing-stats.nix` is deliberately not imported by `teammachine-iso` (off in the demo ISO). `assets/typing-stats.py` must stay counters-only: never log, store or export key codes or text, and keep `PrivateNetwork = true` on the service; `docs/index.md` promises this. Grafana queries: keys per minute `sum by (machine) (rate(typing_keystrokes_total[1m])) * 60`, words per minute that divided by 5, error rate `rate(typing_backspaces_total[5m]) / rate(typing_keystrokes_total[5m])`. Metrics carry the `host` (always `team`) and `machine` (machine-id) labels like every station metric, so mapping a machine to a team happens in Grafana or loom.
 - `default.nix` reaches only the teammachine host. A new file there never reaches the ISO; add it to `hosts/teammachine-iso/configuration.nix` too if the ISO needs it.
 - The by-path files (the nine above, and `remote-desktop.nix` for `tests/teammachine-rdp.nix`) must not be renamed or start depending on a non-imported sibling (`boot`, `greeter`, `station`, `users`, `remote-desktop`). `netboot.nix` and `printer.nix` already need `geproxy.nix`.
 - `networking.nix` reads `teammachine.remoteDesktop` and `services.greetd.loom-greeter` with `or { enable = false; }`, and the streams port with `lib.attrByPath` (see `users/AGENTS.md`), because the ISO imports none of their modules; keep those guards.
