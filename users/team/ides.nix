@@ -8,7 +8,7 @@ let
   cfg = config.teammachine.ides;
   langs = config.teammachine.languages;
 
-  clionKeyDir = ".config/JetBrains/CLion${lib.versions.majorMinor pkgs.jetbrains.clion.version}";
+  clionKeyDir = ".config/JetBrains/CLion${lib.versions.majorMinor pkgs.clion.version}";
   clionKeySecret = "/run/secrets/clion-license-key";
 
   writeClionKey = pkgs.writeShellScript "write-clion-key" ''
@@ -29,7 +29,7 @@ let
     name = "pycharm-with-python";
 
     targetPkgs = pkgs: [
-      pkgs.jetbrains.pycharm
+      pkgs.pycharm
       pkgs.python3
     ];
 
@@ -38,18 +38,18 @@ let
     extraInstallCommands = ''
       mkdir -p $out/bin $out/share/applications
 
-      if [ -d ${pkgs.jetbrains.pycharm}/share/icons ]; then
-        ln -s ${pkgs.jetbrains.pycharm}/share/icons $out/share/icons
+      if [ -d ${pkgs.pycharm}/share/icons ]; then
+        ln -s ${pkgs.pycharm}/share/icons $out/share/icons
       fi
-      if [ -d ${pkgs.jetbrains.pycharm}/share/pixmaps ]; then
-        ln -s ${pkgs.jetbrains.pycharm}/share/pixmaps $out/share/pixmaps
+      if [ -d ${pkgs.pycharm}/share/pixmaps ]; then
+        ln -s ${pkgs.pycharm}/share/pixmaps $out/share/pixmaps
       fi
 
-      cp ${pkgs.jetbrains.pycharm}/share/applications/*.desktop $out/share/applications/
+      cp ${pkgs.pycharm}/share/applications/*.desktop $out/share/applications/
       chmod +w $out/share/applications/*.desktop
 
       sed -i "s|Exec=pycharm|Exec=$out/bin/pycharm-with-python|g" $out/share/applications/*.desktop
-      sed -i "s|Exec=${pkgs.jetbrains.pycharm}/bin/pycharm|Exec=$out/bin/pycharm-with-python|g" $out/share/applications/*.desktop
+      sed -i "s|Exec=${pkgs.pycharm}/bin/pycharm|Exec=$out/bin/pycharm-with-python|g" $out/share/applications/*.desktop
     '';
   };
 in
@@ -71,10 +71,10 @@ in
         xterm
       ])
       ++ lib.optionals (langs.python.enable && cfg.jetbrains.enable) [ pycharmAutoDetect ]
-      ++ lib.optionals ((langs.java.enable || langs.kotlin.enable) && cfg.jetbrains.enable) [ pkgs.jetbrains.idea ]
-      ++ lib.optionals (langs.cpp.enable && cfg.jetbrains.enable) [ pkgs.jetbrains.clion ]
+      ++ lib.optionals ((langs.java.enable || langs.kotlin.enable) && cfg.jetbrains.enable) [ pkgs.intellij-idea ]
+      ++ lib.optionals (langs.cpp.enable && cfg.jetbrains.enable) [ pkgs.clion ]
       ++ lib.optionals langs.java.enable [
-        (pkgs.eclipses.override { inherit (pkgs.contestToolchain) jdk; }).eclipse-java
+        (pkgs.eclipses.override { jdk25 = pkgs.contestToolchain.jdk; }).eclipse-java
         (pkgs.netbeans.override { jdk21 = pkgs.contestToolchain.jdk; })
       ]
       ++ lib.optionals langs.cpp.enable [ pkgs.codeblocksFull ]

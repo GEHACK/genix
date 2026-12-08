@@ -14,7 +14,6 @@ let
     gst-plugins-bad
     gst-plugins-ugly
     gst-libav
-    gst-vaapi
   ];
   gstPluginPackages = gstPackages ++ [
     pkgs.pipewire

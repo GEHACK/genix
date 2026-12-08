@@ -161,10 +161,11 @@ pkgs.testers.runNixOSTest {
       machine.wait_for_unit("teammachine-rdp-keyring.service", "team")
       machine.wait_for_unit("teammachine-rdp-credentials.service", "team")
 
-      status = machine.succeed(f"su team -c '{session}grdctl status --show-credentials'")
+      status_cmd = f"su team -c '{session}grdctl status --show-credentials'"
+      machine.wait_until_succeeds(f"{status_cmd} | grep -q 'Unit status: active$'")
+      status = machine.succeed(status_cmd)
       assert "Username: team" in status, status
       assert "Password: ${password}" in status, status
-      assert "Unit status: active" in status, status
 
       machine.wait_for_open_port(3389)
       machine.fail("pgrep -u team -f gcr-prompter")
