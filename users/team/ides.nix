@@ -63,7 +63,7 @@ in
     home.packages =
       # Lightweight editors, always present when IDEs are enabled.
       (with pkgs; [
-        vim
+        vim-full
         nano
         emacs
         gedit

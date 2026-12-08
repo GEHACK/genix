@@ -58,7 +58,7 @@ Pick whatever you're fastest in — all are installed.
   off by default: run **Vim: Toggle Vim Mode** from the Command Palette
   (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) to turn it on.
 - **Neovim** — language servers, treesitter highlighting and a file tree (see below).
-- **Vim**, **Emacs**, **nano**, **gedit**, **Geany**
+- **Vim** (also `gvim`), **Emacs**, **nano**, **gedit**, **Geany**
 - **JetBrains** — PyCharm (Python), IntelliJ IDEA (Java & Kotlin), CLion (C/C++)
 - **Eclipse** and **NetBeans** (Java)
 - **Code::Blocks** (C/C++)
@@ -116,8 +116,10 @@ straight away.
 
 Debugging, profiling and the usual shell utilities:
 
-`gdb` · `valgrind` · `strace` · `cmake` · `git` · `tmux` · `screen` ·
-`shellcheck` · `btop` · `htop` · `iotop` · `wget` · `curl` · `zip` / `unzip` / `7z`
+`gdb` · `valgrind` · `strace` · `cmake` · `make` · `git` · `tmux` · `screen` ·
+`shellcheck` · `btop` · `htop` · `iotop` · `ncdu` · `wget` · `curl` · `zip` / `unzip` / `7z` ·
+`jq` · `bc` · `ctags` (Universal Ctags) · `killall` / `pstree` · moreutils (`sponge`, `ts`, …) ·
+`mupdf` · `a2ps` / `enscript`
 
 ## Submitting solutions
 
