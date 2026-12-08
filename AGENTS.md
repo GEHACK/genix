@@ -12,12 +12,12 @@ All outputs are `x86_64-linux`. `flake.nix` is the only composition point: a `<h
 | `geproxy` | Gateway: bridges, dnsmasq, nftables, Caddy, loom, imaged, deploy fanout | `nixosConfigurations.geproxy.config.system.build.toplevel` |
 | `judgehost` | DOMjudge judgedaemons on isolated cores | `nixosConfigurations.judgehost.config.system.build.toplevel` |
 | `cds` | ICPC Contest Data Server container | `nixosConfigurations.cds.config.system.build.toplevel` |
-| `utility` | Admin-desk machine: scoreboard presentation and balloons | `nixosConfigurations.utility.config.system.build.toplevel` |
+| `utility` | Admin-desk machine: scoreboard presentation, coach view and balloons | `nixosConfigurations.utility.config.system.build.toplevel` |
 | `teammachine-iso` | Public live ISO, a fork of `teammachine` | `packages.x86_64-linux.teammachine-iso` |
 
 ## Verify
 
-There is no formatter, linter or devShell, and CI only publishes the `chroot/` image. Building is the only check. Build every host a change can reach; a change under `modules/*.nix` reaches all six.
+There is no formatter, linter or devShell, and CI only publishes the `chroot/` image and mails the contest director when the site under `docs/` changes. Building is the only check. Build every host a change can reach; a change under `modules/*.nix` reaches all six.
 
 ```bash
 nix build .#<build attr from the table>
@@ -38,7 +38,7 @@ nix build .#packages.x86_64-linux.teammachine-vm && ./result/bin/run-*-vm
 - **New module**: add it to the `imports` list of `modules/<role>/default.nix` (`modules/default.nix` for base modules), or it is never loaded. Two files must stay out: `modules/judgehost/chroot.nix` is a `callPackage`d package, and `modules/image.nix` is wired from `flake.nix` for utility only.
 - **New host**: `hosts/<h>/configuration.nix` and `hosts/<h>/disko.nix`, then in `flake.nix` a `<h>Modules` list, a `nixosSystem`, the `nixosConfigurations` entry and `packages.x86_64-linux.<h>`.
 - **Feature modules are opt-in**: `options.<role>.<feature>.enable = lib.mkEnableOption "…";` with `config = lib.mkIf cfg.enable { … };`, switched on in the host file. Host files hold hardware facts and toggles, no logic.
-- **Contest facts are `specialArgs` in `flake.nix`, not options**: `dj_url`, `loom_url`, `geproxy_ip`, `contest_subnet`, `admin_ip`, `admin_subnet`, `imaged_port`, `cds_port`, `contest_id`. Changing `contest_id` rebuilds geproxy and cds. `cds_port` only sets the URLs that geproxy and utility use; the CDS itself hardcodes 8443 in `modules/cds/cds.nix`.
+- **Contest facts are `specialArgs` in `flake.nix`, not options**: `dj_url`, `loom_url`, `geproxy_ip`, `contest_subnet`, `admin_ip`, `admin_subnet`, `imaged_port`, `cds_port`, `contest_id`. Changing `contest_id` rebuilds geproxy and cds. `cds_port` only sets geproxy's default CDS upstream (`geproxy.cds.url` in `modules/geproxy/cds.nix`); utility uses `https://cds.gehack.nl` on 443, and the CDS itself hardcodes 8443 in `modules/cds/cds.nix`.
 - **Firewall is nftables only; never write iptables rules.** teammachine, geproxy and the ISO set `networking.firewall.enable = false`, so `networking.firewall.*` options do nothing there. judgehost, cds and utility run the stock NixOS firewall.
 - **Secrets only through sops**: declare `sops.secrets.<name>` in the module that uses it and pass `config.sops.secrets.<name>.path`. Combine several values with `sops.templates` and `config.sops.placeholder`. Never put a secret in Nix as plaintext, and never decrypt or print `secrets.yaml`.
 - **Contest languages only via `pkgs.contestToolchain`** (`modules/teammachine/languages.nix`). The judgehost builds its judging chroot from the teammachine's evaluated toolchain, so a plain `pkgs.<compiler>` silently differs from what the judge runs. Its compilers come from the `nixpkgs-toolchain` input, pinned to one nixpkgs commit so `nix flake update` never moves them; change a contest version by repinning that input or `teammachine.languages.kotlin.pin`.
@@ -47,7 +47,7 @@ nix build .#packages.x86_64-linux.teammachine-vm && ./result/bin/run-*-vm
 - **Leave as is**: `system.stateVersion = "25.11"` on every host (nixpkgs is 26.05, intentional), and inputs without `inputs.nixpkgs.follows` (adding it rebuilds that input against a different nixpkgs).
 - **`scripts/*.sh`**: check an edit with `bash -n scripts/<file>` only. Never execute a script to test it.
 - `README.md` is stale in specifics (key holders, file paths, the teammachine firewall). Trust the source.
-- Commits follow Conventional Commits without a scope (`feat:`, `fix:`, `chore:`); branches are `<type>/<kebab-slug>`.
+- Commits follow Conventional Commits without a scope (`feat:`, `fix:`, `chore:`); the message is a single sentence (subject only, no body) and never carries a `Co-authored-by` trailer; branches are `<type>/<kebab-slug>`.
 
 ## Never without explicit human approval
 
@@ -58,7 +58,7 @@ nix build .#packages.x86_64-linux.teammachine-vm && ./result/bin/run-*-vm
 - `nix flake update`, or any other change to `flake.lock`.
 - Editing `secrets.yaml` (only `sops secrets.yaml` keeps its MAC valid), `.sops.yaml` or `fanout_pubkey`.
 - Editing `authorized_keys` or running `scripts/update_keys.sh`: the file is generated from GitHub, and the script stages it in git.
-- ssh or any other action against a contest machine, and pushing to `main` (CI then publishes an image).
+- ssh or any other action against a contest machine, and pushing to `main` (CI then publishes an image, and a push touching the site under `docs/` mails the contest director).
 
 ## Directory guides
 

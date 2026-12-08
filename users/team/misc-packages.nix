@@ -35,6 +35,18 @@
 
       # Version control
       git
+
+      # ICPC WF image
+      gnumake
+      jq
+      bc
+      ncdu
+      psmisc
+      moreutils
+      universal-ctags
+      mupdf
+      a2ps
+      enscript
     ];
   };
 }

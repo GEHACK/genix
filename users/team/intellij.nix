@@ -8,7 +8,7 @@ let
   cfg = config.teammachine.ides;
   langs = config.teammachine.languages;
 
-  idea = pkgs.jetbrains.idea;
+  idea = (import ./jetbrains-ides.nix pkgs).idea;
   inherit (pkgs.contestToolchain) kotlin jdk;
 
   ideaOptions = ".config/JetBrains/IntelliJIdea${lib.versions.majorMinor idea.version}/options";
@@ -29,7 +29,7 @@ let
   seedStdlib = pkgs.writeShellScript "idea-kotlin-stdlib" ''
     set -euo pipefail
 
-    bundled="${idea}/idea/plugins/Kotlin/kotlinc/lib"
+    bundled="${idea}/intellij-idea/plugins/Kotlin/kotlinc/lib"
     stdlibJar="$bundled/kotlin-stdlib.jar"
     stdlibSources="$bundled/kotlin-stdlib-sources.jar"
     if [ ! -r "$stdlibJar" ]; then

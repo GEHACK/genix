@@ -6,6 +6,7 @@ _: {
     ./greeter.nix
     ./languages.nix
     ./locale.nix
+    ./lockdown.nix
     ./station.nix
     ./networking.nix
     ./printer.nix

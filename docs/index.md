@@ -58,7 +58,7 @@ Pick whatever you're fastest in — all are installed.
   off by default: run **Vim: Toggle Vim Mode** from the Command Palette
   (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) to turn it on.
 - **Neovim** — language servers, treesitter highlighting and a file tree (see below).
-- **Vim**, **Emacs**, **nano**, **gedit**, **Geany**
+- **Vim** (also `gvim`), **Emacs**, **nano**, **gedit**, **Geany**
 - **JetBrains** — PyCharm (Python), IntelliJ IDEA (Java & Kotlin), CLion (C/C++)
 - **Eclipse** and **NetBeans** (Java)
 - **Code::Blocks** (C/C++)
@@ -108,16 +108,19 @@ The leader key is <kbd>Space</kbd>. Preset key bindings:
 
 ### JetBrains IDEs
 
-PyCharm, IntelliJ IDEA and CLion come with their standard bundled plugins only. IntelliJ
-IDEA has JDK 25 preconfigured as the project SDK, so new Java and Kotlin projects build
-straight away.
+PyCharm, IntelliJ IDEA and CLion come with their standard bundled plugins plus IdeaVim.
+IdeaVim is installed but off by default: enable it under **Settings → Plugins → Installed**
+and restart the IDE. IntelliJ IDEA has JDK 25 preconfigured as the project SDK, so new Java
+and Kotlin projects build straight away.
 
 ## Command-line tools
 
 Debugging, profiling and the usual shell utilities:
 
-`gdb` · `valgrind` · `strace` · `cmake` · `git` · `tmux` · `screen` ·
-`shellcheck` · `btop` · `htop` · `iotop` · `wget` · `curl` · `zip` / `unzip` / `7z`
+`gdb` · `valgrind` · `strace` · `cmake` · `make` · `git` · `tmux` · `screen` ·
+`shellcheck` · `btop` · `htop` · `iotop` · `ncdu` · `wget` · `curl` · `zip` / `unzip` / `7z` ·
+`jq` · `bc` · `ctags` (Universal Ctags) · `killall` / `pstree` · moreutils (`sponge`, `ts`, …) ·
+`mupdf` · `a2ps` / `enscript`
 
 ## Submitting solutions
 
@@ -156,6 +159,8 @@ $ lp solution.cpp
   the judge.
 - **USB devices plugged in after the machine has started are blocked.** Ask a GEHACK
   volunteer if you need to connect something.
+- **Power off, reboot and log out are disabled**, and USB drives are never mounted. Ask a
+  GEHACK volunteer if your machine needs a restart.
 - **WiFi and Bluetooth are disabled.**
 - **Your screen and webcam are streamed** to the contest organisation.
 - **Nix commands are disabled** for the contest account; everything you need is already

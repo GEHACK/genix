@@ -60,7 +60,7 @@ in
           pyright.enable = langs.python.enable;
           jdtls = lib.mkIf langs.java.enable {
             enable = true;
-            package = pkgs.jdt-language-server.override { inherit (pkgs.contestToolchain) jdk; };
+            package = pkgs.jdt-language-server.override { jdk25 = pkgs.contestToolchain.jdk; };
           };
           kotlin_language_server = lib.mkIf langs.kotlin.enable {
             enable = true;

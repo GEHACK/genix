@@ -73,6 +73,11 @@
   services.xserver.videoDrivers = [ "nvidia" ];
 
   nixpkgs.config.allowUnfree = true;
+  # CLion on nixos-26.11 is marked insecure until nixpkgs ships 2026.3 (nixpkgs#590447).
+  nixpkgs.config.permittedInsecurePackages = [
+    "clion-2026.2.4.1"
+    "clion-with-plugins-2026.2.4.1"
+  ];
 
   system.stateVersion = "25.11";
 }

@@ -1,10 +1,12 @@
 _: {
   services.avahi = {
     enable = true;
-    ipv6 = false;
-    publish = {
-      enable = true;
-      addresses = true;
+    settings = {
+      server.use-ipv6 = false;
+      publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+      };
     };
   };
 }
