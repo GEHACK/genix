@@ -14,9 +14,10 @@ Applies to `modules/teammachine/`: the contestant laptop role. Single files are 
 - Build `contestToolchain` from `final.toolchainPkgs` (the `nixpkgs-toolchain` input, exposed by `packageOverlays` in `flake.nix`), never from `final` or `prev` directly: the system nixpkgs must not decide contest compiler versions. The kotlin pin is applied inside `contestToolchain`; `pkgs.kotlin` is the unpinned system one.
 - `contestToolchain.kotlin` is built with `jre = jdk` (the contest JDK 25); keep that override when changing `jdk`, or kotlin runs on a different JVM than javac.
 - Every attr of `contestToolchain` lands in the judge chroot (`modules/judgehost/chroot.nix` takes `lib.attrValues`, passed in by `flake.nix`). Adding or renaming an attr changes what the judge runs.
-- Keep the lockdown: `iwlwifi`/`btusb` blacklist and NetworkManager polkit deny (`networking.nix`), disabled sleep/suspend/hibernate targets (`desktop.nix`), `teammachine.usbguard.enable` (`usbguard.nix`, on in `hosts/teammachine/configuration.nix`).
+- Keep the lockdown: `iwlwifi`/`btusb` blacklist and NetworkManager polkit deny (`networking.nix`), disabled sleep/suspend/hibernate targets (`desktop.nix`), `teammachine.usbguard.enable` (`usbguard.nix`, on in `hosts/teammachine/configuration.nix`), and `lockdown.nix` (polkit deny of login1 power actions and udisks2 for non-root, ignored power key, no automount, no log-out).
 
 ## Traps
+- `lockdown.nix` is deliberately not imported by `teammachine-iso`: the public ISO keeps power-off and USB mounting.
 - `default.nix` reaches only the teammachine host. A new file there never reaches the ISO; add it to `hosts/teammachine-iso/configuration.nix` too if the ISO needs it.
 - The by-path files (the nine above, and `remote-desktop.nix` for `tests/teammachine-rdp.nix`) must not be renamed or start depending on a non-imported sibling (`boot`, `greeter`, `station`, `users`, `remote-desktop`). `netboot.nix` and `printer.nix` already need `geproxy.nix`.
 - `networking.nix` reads `teammachine.remoteDesktop` and `services.greetd.loom-greeter` with `or { enable = false; }`, and the streams port with `lib.attrByPath` (see `users/AGENTS.md`), because the ISO imports none of their modules; keep those guards.

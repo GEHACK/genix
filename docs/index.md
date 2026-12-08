@@ -156,6 +156,8 @@ $ lp solution.cpp
   the judge.
 - **USB devices plugged in after the machine has started are blocked.** Ask a GEHACK
   volunteer if you need to connect something.
+- **Power off, reboot and log out are disabled**, and USB drives are never mounted. Ask a
+  GEHACK volunteer if your machine needs a restart.
 - **WiFi and Bluetooth are disabled.**
 - **Your screen and webcam are streamed** to the contest organisation.
 - **Nix commands are disabled** for the contest account; everything you need is already
