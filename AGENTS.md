@@ -12,7 +12,7 @@ All outputs are `x86_64-linux`. `flake.nix` is the only composition point: a `<h
 | `geproxy` | Gateway: bridges, dnsmasq, nftables, Caddy, loom, imaged, deploy fanout | `nixosConfigurations.geproxy.config.system.build.toplevel` |
 | `judgehost` | DOMjudge judgedaemons on isolated cores | `nixosConfigurations.judgehost.config.system.build.toplevel` |
 | `cds` | ICPC Contest Data Server container | `nixosConfigurations.cds.config.system.build.toplevel` |
-| `utility` | Admin-desk machine: scoreboard presentation and balloons | `nixosConfigurations.utility.config.system.build.toplevel` |
+| `utility` | Admin-desk machine: scoreboard presentation, coach view and balloons | `nixosConfigurations.utility.config.system.build.toplevel` |
 | `teammachine-iso` | Public live ISO, a fork of `teammachine` | `packages.x86_64-linux.teammachine-iso` |
 
 ## Verify

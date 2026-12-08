@@ -32,6 +32,15 @@ let
     exec ${lib.getExe pkgs.icpc-resolver} "${contestUrl}" admin "$PASSWORD" "$@"
   '';
 
+  # The CDS image creates the analyst account `live` with the
+  # cds.analyst.password secret. Extra arguments such as --display are passed
+  # through.
+  coachview = pkgs.writeShellScriptBin "coachview" ''
+    PASSWORD=$(cat ${secrets."cds.analyst.password".path})
+
+    exec ${lib.getExe pkgs.icpc-coachview} "${contestUrl}" live "$PASSWORD" "$@"
+  '';
+
   # Chromium ignores --kiosk under ozone-wayland; --app is what drops the tab
   # strip and omnibox. The profile lives in the runtime dir, so every login
   # starts clean with no crash-restore prompts.
@@ -72,6 +81,15 @@ let
     comment = "ICPC resolver presenting the final standings from the CDS";
     exec = lib.getExe resolver;
     icon = "starred";
+    categories = [ "Utility" ];
+  };
+
+  coachview-launcher = pkgs.makeDesktopItem {
+    name = "gehack-coachview";
+    desktopName = "Coach View";
+    comment = "Watch a team's desktop and webcam through the CDS";
+    exec = lib.getExe coachview;
+    icon = "camera-video";
     categories = [ "Utility" ];
   };
 
@@ -121,18 +139,21 @@ in
       "cds.presentation-client.password".owner = "gehack";
       "cds.presadmin.password".owner = "gehack";
       "cds.admin.password".owner = "gehack";
+      "cds.analyst.password".owner = "gehack";
     };
 
     # On PATH too, so they start from a terminal as `scoreboard`, `presadmin`,
-    # `resolver` and `balloons`.
+    # `resolver`, `coachview` and `balloons`.
     environment.systemPackages = [
       scoreboard
       presadmin
       resolver
+      coachview
       balloons
       presentation-launcher
       presadmin-launcher
       resolver-launcher
+      coachview-launcher
       balloons-launcher
     ];
 
@@ -143,6 +164,7 @@ in
           "gehack-presentation.desktop"
           "gehack-presadmin.desktop"
           "gehack-resolver.desktop"
+          "gehack-coachview.desktop"
           "gehack-balloons.desktop"
           "firefox.desktop"
           "org.gnome.Terminal.desktop"
