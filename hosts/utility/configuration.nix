@@ -13,6 +13,11 @@ _: {
   monitoring.enable = true;
   teammachine.netboot.imaged.enable = true;
 
+  utility = {
+    guest.enable = true;
+    wifi.enable = true;
+  };
+
   hardware.enableRedistributableFirmware = true;
 
   time.timeZone = "Europe/Amsterdam";
