@@ -3,7 +3,7 @@ name: Mail website update
 on:
   push:
     branches: [main]
-    paths: ['docs/**']
+    paths: ['docs/**', '!docs/AGENTS.md']
 
 permissions:
   contents: read
@@ -26,10 +26,10 @@ jobs:
           {
             echo "The contestant website https://$(cat docs/CNAME) was updated by these commits:"
             echo
-            git log --format='- %s (%an, %h)' "$BEFORE..$AFTER" -- docs/
+            git log --format='- %s (%an, %h)' "$BEFORE..$AFTER" -- docs/ ':!docs/AGENTS.md'
             echo
             echo "Changed files:"
-            git diff --stat "$BEFORE" "$AFTER" -- docs/
+            git diff --stat "$BEFORE" "$AFTER" -- docs/ ':!docs/AGENTS.md'
             echo
             echo "Full diff: $COMPARE"
           } > mail.txt

@@ -17,7 +17,7 @@ All outputs are `x86_64-linux`. `flake.nix` is the only composition point: a `<h
 
 ## Verify
 
-There is no formatter, linter or devShell, and CI only publishes the `chroot/` image and mails the contest director when `docs/` changes. Building is the only check. Build every host a change can reach; a change under `modules/*.nix` reaches all six.
+There is no formatter, linter or devShell, and CI only publishes the `chroot/` image and mails the contest director when the site under `docs/` changes. Building is the only check. Build every host a change can reach; a change under `modules/*.nix` reaches all six.
 
 ```bash
 nix build .#<build attr from the table>
@@ -58,7 +58,7 @@ nix build .#packages.x86_64-linux.teammachine-vm && ./result/bin/run-*-vm
 - `nix flake update`, or any other change to `flake.lock`.
 - Editing `secrets.yaml` (only `sops secrets.yaml` keeps its MAC valid), `.sops.yaml` or `fanout_pubkey`.
 - Editing `authorized_keys` or running `scripts/update_keys.sh`: the file is generated from GitHub, and the script stages it in git.
-- ssh or any other action against a contest machine, and pushing to `main` (CI then publishes an image, and a push touching `docs/` mails the contest director).
+- ssh or any other action against a contest machine, and pushing to `main` (CI then publishes an image, and a push touching the site under `docs/` mails the contest director).
 
 ## Directory guides
 

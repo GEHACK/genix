@@ -15,4 +15,4 @@ Applies to `docs/`: the public contestant site (`docs/CNAME`), a Jekyll site on 
 
 ## Traps
 - Keep the empty `---`/`---` front matter at the top of `docs/assets/css/style.scss`; without it Jekyll does not process the Sass and the theme overrides vanish.
-- Every push to `main` touching `docs/**` mails the commit subjects, a diffstat and the compare link to the contest director (`.github/workflows/website-update-mail.yml`). Batch site edits, and write subjects for that reader.
+- Every push to `main` touching `docs/**` except `docs/AGENTS.md` mails the commit subjects, a diffstat and the compare link to the contest director (`.github/workflows/website-update-mail.yml`). Batch site edits, and write subjects for that reader.
