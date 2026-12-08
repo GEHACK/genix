@@ -200,7 +200,7 @@ hosts/<host>/disko.nix           # Disk partitioning layout
 modules/<host>/                  # Host-specific modules
 modules/                         # Shared modules (nix, sops, ssh, users)
 users/<user>/                    # Home-manager configurations per user
-scripts/                         # Deployment helper scripts
+scripts/                         # Deployment helper scripts, and dev-monitoring.sh (local Grafana with fake metrics)
 assets/                          # Shared assets (wallpaper, boot logo)
 secrets.yaml                     # sops-encrypted secrets
 ```
