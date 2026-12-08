@@ -13,6 +13,7 @@ Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix
 - IDE and LSP JDKs come from `pkgs.contestToolchain.jdk` (Eclipse and NetBeans in `users/team/ides.nix`, jdtls in `users/common/neovim.nix`), never a plain `pkgs.jdk*`.
 - Do not weaken `users/team/nix-block.nix` (unconditional for `team`) or the Firefox `policies` in `users/common/firefox.nix` (extension block, locked homepage) without explicit approval: they are contest lockdown.
 - The only specialArg used here is `dj_url`; the ISO overrides it via `isoSpecialArgs` → `extraSpecialArgs`, so never hardcode the judge URL.
+- JetBrains IDEs come from `users/team/jetbrains-ides.nix` (a plain function, not a module: never add it to `imports`). Use it in every file that references an IDE (`ides.nix`, `intellij.nix`), never `pkgs.intellij-idea`/`pkgs.clion`/`pkgs.pycharm`, or the unwrapped IDE lands in the closure next to the copy. A CLion version bump changes both `permittedInsecurePackages` names in the teammachine and ISO hosts.
 
 ## Traps
 - `users/team/gnome.nix` turns off idle blank, lock, dim and sleep for `team`: teams do not know the account password, so a locked session locks them out (and blacks out the desktop stream). Do not remove these keys.

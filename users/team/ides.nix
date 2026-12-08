@@ -7,8 +7,9 @@
 let
   cfg = config.teammachine.ides;
   langs = config.teammachine.languages;
+  jetbrains = import ./jetbrains-ides.nix pkgs;
 
-  clionKeyDir = ".config/JetBrains/CLion${lib.versions.majorMinor pkgs.clion.version}";
+  clionKeyDir = ".config/JetBrains/CLion${lib.versions.majorMinor jetbrains.clion.version}";
   clionKeySecret = "/run/secrets/clion-license-key";
 
   writeClionKey = pkgs.writeShellScript "write-clion-key" ''
@@ -25,11 +26,31 @@ let
     } > "$1/clion.key"
   '';
 
+  ideaVimOff = pkgs.writeShellScript "jetbrains-ideavim-off" ''
+    set -euo pipefail
+    for dir in "$@"; do
+      d="$HOME/$dir"
+      [ -e "$d/.ideavim-seeded" ] && continue
+      install -d "$d"
+      f="$d/disabled_plugins.txt"
+      if [ -s "$f" ] && [ -n "$(tail -c1 "$f")" ]; then
+        echo >> "$f"
+      fi
+      grep -qx IdeaVIM "$f" 2>/dev/null || echo IdeaVIM >> "$f"
+      touch "$d/.ideavim-seeded"
+    done
+  '';
+
+  jetbrainsConfigDirs =
+    lib.optional langs.python.enable ".config/JetBrains/PyCharm${lib.versions.majorMinor jetbrains.pycharm.version}"
+    ++ lib.optional (langs.java.enable || langs.kotlin.enable) ".config/JetBrains/IntelliJIdea${lib.versions.majorMinor jetbrains.idea.version}"
+    ++ lib.optional langs.cpp.enable clionKeyDir;
+
   pycharmAutoDetect = pkgs.buildFHSEnv {
     name = "pycharm-with-python";
 
     targetPkgs = pkgs: [
-      pkgs.pycharm
+      jetbrains.pycharm
       pkgs.python3
     ];
 
@@ -38,18 +59,18 @@ let
     extraInstallCommands = ''
       mkdir -p $out/bin $out/share/applications
 
-      if [ -d ${pkgs.pycharm}/share/icons ]; then
-        ln -s ${pkgs.pycharm}/share/icons $out/share/icons
+      if [ -d ${jetbrains.pycharm}/share/icons ]; then
+        ln -s ${jetbrains.pycharm}/share/icons $out/share/icons
       fi
-      if [ -d ${pkgs.pycharm}/share/pixmaps ]; then
-        ln -s ${pkgs.pycharm}/share/pixmaps $out/share/pixmaps
+      if [ -d ${jetbrains.pycharm}/share/pixmaps ]; then
+        ln -s ${jetbrains.pycharm}/share/pixmaps $out/share/pixmaps
       fi
 
-      cp ${pkgs.pycharm}/share/applications/*.desktop $out/share/applications/
+      cp ${jetbrains.pycharm}/share/applications/*.desktop $out/share/applications/
       chmod +w $out/share/applications/*.desktop
 
       sed -i "s|Exec=pycharm|Exec=$out/bin/pycharm-with-python|g" $out/share/applications/*.desktop
-      sed -i "s|Exec=${pkgs.pycharm}/bin/pycharm|Exec=$out/bin/pycharm-with-python|g" $out/share/applications/*.desktop
+      sed -i "s|Exec=${jetbrains.pycharm}/bin/pycharm|Exec=$out/bin/pycharm-with-python|g" $out/share/applications/*.desktop
     '';
   };
 in
@@ -71,8 +92,8 @@ in
         xterm
       ])
       ++ lib.optionals (langs.python.enable && cfg.jetbrains.enable) [ pycharmAutoDetect ]
-      ++ lib.optionals ((langs.java.enable || langs.kotlin.enable) && cfg.jetbrains.enable) [ pkgs.intellij-idea ]
-      ++ lib.optionals (langs.cpp.enable && cfg.jetbrains.enable) [ pkgs.clion ]
+      ++ lib.optionals ((langs.java.enable || langs.kotlin.enable) && cfg.jetbrains.enable) [ jetbrains.idea ]
+      ++ lib.optionals (langs.cpp.enable && cfg.jetbrains.enable) [ jetbrains.clion ]
       ++ lib.optionals langs.java.enable [
         (pkgs.eclipses.override { jdk25 = pkgs.contestToolchain.jdk; }).eclipse-java
         (pkgs.netbeans.override { jdk21 = pkgs.contestToolchain.jdk; })
@@ -80,11 +101,16 @@ in
       ++ lib.optionals langs.cpp.enable [ pkgs.codeblocksFull ]
       ++ lib.optionals langs.c.enable [ pkgs.codeblocksFull ];
 
-    # Only when CLion is actually installed; the script itself skips a missing key.
-    home.activation = lib.optionalAttrs (langs.cpp.enable && cfg.jetbrains.enable) {
-      clionLicense = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        run ${writeClionKey} "$HOME/${clionKeyDir}"
-      '';
-    };
+    home.activation =
+      lib.optionalAttrs cfg.jetbrains.enable {
+        jetbrainsIdeaVimOff = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run ${ideaVimOff} ${lib.escapeShellArgs jetbrainsConfigDirs}
+        '';
+      }
+      // lib.optionalAttrs (langs.cpp.enable && cfg.jetbrains.enable) {
+        clionLicense = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          run ${writeClionKey} "$HOME/${clionKeyDir}"
+        '';
+      };
   };
 }

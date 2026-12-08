@@ -12,6 +12,7 @@ Applies to `docs/`: the public contestant site (`docs/CNAME`), a Jekyll site on 
   - `docs/build.md` ISO facts (filename, hostname `gehack-iso`, GDM autologin, wifi/bluetooth on, sudo rules) ↔ `hosts/teammachine-iso/configuration.nix`; DOMjudge demo URL ↔ `isoSpecialArgs.dj_url` in `flake.nix`.
   - Keyboard layouts ↔ `activeKeyboards` in `users/team/gnome.nix`; default printer name **printer** ↔ `ensureDefaultPrinter` in `modules/teammachine/printer.nix`.
   - Command-line tools list in `docs/index.md` ↔ `users/team/misc-packages.nix` (and `vim-full` in `users/team/ides.nix` for gvim).
+  - JetBrains "IdeaVim off by default" ↔ `ideaVimOff` in `users/team/ides.nix`.
 - `docs/build.md` calls the ISO "the same" system as a real team machine; it is a fork (GDM instead of the greeter, no printer, trackpad toggle, usbguard, streams or remote desktop). Check `hosts/teammachine-iso/configuration.nix` before describing a teammachine feature there.
 
 ## Traps
