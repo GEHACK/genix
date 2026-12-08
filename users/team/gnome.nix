@@ -1,6 +1,7 @@
 { lib, ... }: 
 let
   mkTuple = lib.hm.gvariant.mkTuple;
+  mkUint32 = lib.hm.gvariant.mkUint32;
   
   activeKeyboards = [ 
     "us" 
@@ -63,6 +64,15 @@ in
         show-banners = false;
         show-in-lock-screen = false;
       };
+      "org/gnome/desktop/session".idle-delay = mkUint32 0;
+      "org/gnome/desktop/screensaver".lock-enabled = false;
+      "org/gnome/desktop/lockdown".disable-lock-screen = true;
+      "org/gnome/settings-daemon/plugins/power" = {
+        idle-dim = false;
+        sleep-inactive-ac-type = "nothing";
+        sleep-inactive-battery-type = "nothing";
+      };
+      "org/gnome/settings-daemon/plugins/housekeeping".donation-reminder-enabled = false;
     };
   };
 }

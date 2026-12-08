@@ -15,6 +15,7 @@ Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix
 - The only specialArg used here is `dj_url`; the ISO overrides it via `isoSpecialArgs` → `extraSpecialArgs`, so never hardcode the judge URL.
 
 ## Traps
+- `users/team/gnome.nix` turns off idle blank, lock, dim and sleep for `team`: teams do not know the account password, so a locked session locks them out (and blacks out the desktop stream). Do not remove these keys.
 - `modules/teammachine/networking.nix` reads `home-manager.users.team.teammachine.streams.{enable,port}` (declared in `users/team/streams.nix`) via `lib.attrByPath … null`; renaming the option silently closes the streams port with no eval error.
 - `chroot/Containerfile` copies `users/team/languages.nix` by path; renaming it breaks the CI image build on the next push to `main`.
 - `pkgs.netbeans.override { jdk21 = …; }` uses nixpkgs' parameter name; the JDK passed is the contest JDK 25. Do not "fix" the name.
