@@ -108,9 +108,10 @@ The leader key is <kbd>Space</kbd>. Preset key bindings:
 
 ### JetBrains IDEs
 
-PyCharm, IntelliJ IDEA and CLion come with their standard bundled plugins only. IntelliJ
-IDEA has JDK 25 preconfigured as the project SDK, so new Java and Kotlin projects build
-straight away.
+PyCharm, IntelliJ IDEA and CLion come with their standard bundled plugins plus IdeaVim.
+IdeaVim is installed but off by default: enable it under **Settings → Plugins → Installed**
+and restart the IDE. IntelliJ IDEA has JDK 25 preconfigured as the project SDK, so new Java
+and Kotlin projects build straight away.
 
 ## Command-line tools
 

@@ -8,7 +8,7 @@ let
   cfg = config.teammachine.ides;
   langs = config.teammachine.languages;
 
-  idea = pkgs.intellij-idea;
+  idea = (import ./jetbrains-ides.nix pkgs).idea;
   inherit (pkgs.contestToolchain) kotlin jdk;
 
   ideaOptions = ".config/JetBrains/IntelliJIdea${lib.versions.majorMinor idea.version}/options";
