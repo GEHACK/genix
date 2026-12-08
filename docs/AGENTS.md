@@ -10,7 +10,9 @@ Applies to `docs/`: the public contestant site (`docs/CNAME`), a Jekyll site on 
   - VS Code `-std=gnu++23` / `-std=gnu23` ↔ `users/team/vscode.nix`; JDK 25 ↔ `jdk = toolchainPkgs.jdk25` in `modules/teammachine/languages.nix`.
   - "Good to know": Nix commands blocked ↔ `users/team/nix-block.nix`; WiFi/Bluetooth off ↔ `boot.blacklistedKernelModules` in `modules/teammachine/networking.nix`; USB ↔ `modules/teammachine/usbguard.nix`; locked homepage ↔ `users/common/firefox.nix`.
   - `docs/build.md` ISO facts (filename, hostname `gehack-iso`, GDM autologin, wifi/bluetooth on, sudo rules) ↔ `hosts/teammachine-iso/configuration.nix`; DOMjudge demo URL ↔ `isoSpecialArgs.dj_url` in `flake.nix`.
+  - Keyboard layouts ↔ `activeKeyboards` in `users/team/gnome.nix`; default printer name **printer** ↔ `ensureDefaultPrinter` in `modules/teammachine/printer.nix`.
 - `docs/build.md` calls the ISO "the same" system as a real team machine; it is a fork (GDM instead of the greeter, no printer, trackpad toggle, usbguard, streams or remote desktop). Check `hosts/teammachine-iso/configuration.nix` before describing a teammachine feature there.
 
 ## Traps
 - Keep the empty `---`/`---` front matter at the top of `docs/assets/css/style.scss`; without it Jekyll does not process the Sass and the theme overrides vanish.
+- Every push to `main` touching `docs/**` mails the commit subjects, a diffstat and the compare link to the contest director (`.github/workflows/website-update-mail.yml`). Batch site edits, and write subjects for that reader.

@@ -5,7 +5,7 @@ Applies to `tests/`: the NixOS VM tests behind `checks.x86_64-linux` in `flake.n
 
 ## Rules
 - Tests are not auto-discovered: a new `tests/<name>.nix` takes `{ pkgs, lib, sopsModule }` and needs its own entry under `checks.x86_64-linux` in `flake.nix`, passing `sops-nix.nixosModules.sops` as `sopsModule`.
-- Never point a test at the repo `secrets.yaml` or `/etc/sops/hostkey`. Each test builds a throwaway age key and encrypts an inline fixture in a `runCommand`; the key lands in the store on purpose, so never reuse it.
+- Never point a test at the repo `secrets.yaml` or `/etc/sops/hostkey`. Each test builds a throwaway age key and encrypts an inline fixture in a `runCommand`; the key lands in the store on purpose, so never reuse it. The same holds for the self-signed upstream key from `upstreamCert` in `geproxy-network.nix`.
 - Keep the asserted fixtures: `contestId = "test"` in `geproxy-network.nix` (checked as `/api/test/x`, not the flake's `contest_id`), and `password = "hunter2"` in `teammachine-rdp.nix` (asserted via `grdctl` and `xfreerdp`). They are not real secrets.
 
 ## Traps
