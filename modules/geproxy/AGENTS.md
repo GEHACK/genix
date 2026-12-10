@@ -17,6 +17,7 @@ Applies to `modules/geproxy/` (geproxy host only) and `modules/geproxy/network/`
 - `cuproxy.nix` hard-codes balloons' `127.0.0.1:8090`; change it together with `listenAddr` in `balloons.nix`.
 - `imaged.nix` takes the `imaged-pkgs` module arg, which only `geproxyRoleModules` in `flake.nix` sets; keep `initrds = [ imaged-pkgs.display-intel ]` in `boot.profiles.x86_64`, because it keeps the i915 display driver in x86_64 imaging boots.
 - `tests/geproxy-network.nix` passes only `contest_id` and `imaged_port` as module args and only a `cloudflare-token` secret: a new specialArg or sops secret used in `network/` breaks `geproxy-network` until the test is updated.
+- Grafana dashboards are the JSON files in `modules/geproxy/dashboards/`, provisioned from the store, so UI edits cannot be saved: change the JSON. Reference the data source through the hidden `ds` template variable (type `datasource`), never a uid, so the same file also imports into a local Grafana.
 
 ## Traps
 - DNS kill switch: output rules match `meta skuid "dnsmasq-<net>"` (users created in `network/dnsmasq.nix`); `preCheckRuleset` seds those to `nobody` because build-time `nft -c` has no such users. Renaming the user or the rule pattern silently breaks the switch or the check.
