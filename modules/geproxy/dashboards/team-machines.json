@@ -368,7 +368,7 @@
             "type": "prometheus",
             "uid": "${ds}"
           },
-          "expr": "max by (machine) (100 * (1 - node_filesystem_avail_bytes{host=\"team\",machine=~\"$machine\",mountpoint=\"/\"} / node_filesystem_size_bytes{host=\"team\",machine=~\"$machine\",mountpoint=\"/\"}))",
+          "expr": "max by (machine) (100 * (node_filesystem_size_bytes{host=\"team\",machine=~\"$machine\",mountpoint=\"/\"} - node_filesystem_free_bytes{host=\"team\",machine=~\"$machine\",mountpoint=\"/\"}) / (node_filesystem_size_bytes{host=\"team\",machine=~\"$machine\",mountpoint=\"/\"} - node_filesystem_free_bytes{host=\"team\",machine=~\"$machine\",mountpoint=\"/\"} + node_filesystem_avail_bytes{host=\"team\",machine=~\"$machine\",mountpoint=\"/\"}))",
           "legendFormat": "",
           "refId": "E",
           "instant": true,
