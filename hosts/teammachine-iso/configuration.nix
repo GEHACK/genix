@@ -33,7 +33,6 @@
       ides.enable = true;
       ides.jetbrains.enable = true;
       submit.enable = true;
-      games.enable = true;
       misc-packages.enable = true;
     };
 
@@ -86,7 +85,7 @@
     volumeID = lib.mkForce "GEHACK_ISO";
     makeEfiBootable = true;
     makeUsbBootable = true;
-    squashfsCompression = "zstd -Xcompression-level 6";
+    squashfsCompression = "zstd -Xcompression-level 19 -b 1M";
   };
 
   nixpkgs.config.allowUnfree = true;
