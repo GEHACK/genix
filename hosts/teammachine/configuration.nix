@@ -43,6 +43,7 @@
       trackpad.enable = true;
     };
     usbguard.enable = true;
+    typingStats.enable = true;
   };
 
   hardware = {

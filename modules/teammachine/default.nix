@@ -14,6 +14,7 @@ _: {
     ./remote-desktop.nix
     ./usbguard.nix
     ./user-tools.nix
+    ./typing-stats.nix
     ./users.nix
   ];
 }
