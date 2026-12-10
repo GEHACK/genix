@@ -94,6 +94,12 @@ in
           url = "http://127.0.0.1:${toString lokiPort}";
         }
       ];
+      provision.dashboards.settings.providers = [
+        {
+          name = "gehack";
+          options.path = ./dashboards;
+        }
+      ];
     };
 
     geproxy.proxy.sites = {
