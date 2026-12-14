@@ -12,6 +12,7 @@ _: {
     ./printer.nix
     ./netboot.nix
     ./remote-desktop.nix
+    ./samples.nix
     ./usbguard.nix
     ./user-tools.nix
     ./users.nix

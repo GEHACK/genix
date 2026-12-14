@@ -30,6 +30,7 @@
       };
     };
     printer.enable = true;
+    samples.enable = true;
 
     netboot = {
       pxe.enable = true;
