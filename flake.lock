@@ -3,14 +3,15 @@
     "balloons": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1793304111,
-        "narHash": "sha256-FleWovxEZTq8S5VNmlNrA0DN1hcKFCaPosnkLpS4iOg=",
+        "lastModified": 1797687292,
+        "narHash": "sha256-iBs+7JtflWbhd2A4hcq0KasVbkBAzl/3YyDtpdXBH3c=",
         "owner": "GEHACK",
         "repo": "balloons",
-        "rev": "60c15dc08e6c53568d6f2150575b8c1cfd2fac66",
+        "rev": "aa2cd572e92a5b049cc996d6cb789f9a58f6cc19",
         "type": "github"
       },
       "original": {
@@ -261,7 +262,7 @@
         "crane": "crane",
         "flake-utils": "flake-utils_3",
         "nixpkgs": "nixpkgs_4",
-        "rust-overlay": "rust-overlay"
+        "rust-overlay": "rust-overlay_2"
       },
       "locked": {
         "lastModified": 1795017099,
@@ -468,6 +469,27 @@
     "rust-overlay": {
       "inputs": {
         "nixpkgs": [
+          "balloons",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797666009,
+        "narHash": "sha256-gPhZtT84P9Pfr4iiGoQPn3jgxgXrdl/mejqc9wBjgiU=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "de366177c8e99842f0abb5cc74fcff8dadda5e9e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
           "imaged",
           "nixpkgs"
         ]
@@ -486,7 +508,7 @@
         "type": "github"
       }
     },
-    "rust-overlay_2": {
+    "rust-overlay_3": {
       "inputs": {
         "nixpkgs": [
           "tunnelrs",
@@ -607,7 +629,7 @@
       "inputs": {
         "crane": "crane_3",
         "nixpkgs": "nixpkgs_7",
-        "rust-overlay": "rust-overlay_2"
+        "rust-overlay": "rust-overlay_3"
       },
       "locked": {
         "lastModified": 1793272280,

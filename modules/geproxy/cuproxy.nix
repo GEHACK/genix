@@ -10,7 +10,7 @@ let
   # rather than chained after `info`: cuproxy drops the rest of a chain when a
   # hook fails, and team-info 404s for machines without a seated team. The
   # address must match `listenAddr` in balloons.nix.
-  balloonsHook = lib.optionalString config.geproxy.balloons.enable "&&printjob;POST;http://127.0.0.1:8090/api/cuproxy/print-job";
+  balloonsHook = lib.optionalString config.geproxy.balloons.enable "&&printjob;POST;http://127.0.0.1:8090/api/print-jobs";
 in
 {
   options.geproxy.cuproxy = {

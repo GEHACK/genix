@@ -2,38 +2,17 @@
   config,
   lib,
   balloons-pkg,
-  dj_url,
-  contest_id,
   ...
 }:
 let
-  escposAddr = "10.0.0.11:9100";
-  escposWidth = "576";
-  # DOMjudge group ids. `system` holds the internal GEHACK team, whose balloons
-  # must never reach the printer; `observers` still gets balloons but is skipped
-  # when deriving the first solve per problem.
-  hideGroupIDs = "system,jury,organization";
-  noFirstSolveGroupIDs = "observers";
-  publicHost = "balloons.gehack.nl";
-  listenAddr = "127.0.0.1:8090";
+  listenHost = "127.0.0.1";
+  listenPort = 8090;
+  listenAddr = "${listenHost}:${toString listenPort}";
 in
 {
   options.geproxy.balloons.enable = lib.mkEnableOption "the balloon dispatcher as proxy site `balloons`";
 
   config = lib.mkIf config.geproxy.balloons.enable {
-    sops.secrets."balloons.domjudge.user" = { };
-    sops.secrets."balloons.domjudge.password" = { };
-
-    sops.templates."balloons.env" = {
-      owner = "balloons";
-      group = "balloons";
-      mode = "0400";
-      content = ''
-        DOMJUDGE_USER=${config.sops.placeholder."balloons.domjudge.user"}
-        DOMJUDGE_PASS=${config.sops.placeholder."balloons.domjudge.password"}
-      '';
-    };
-
     users.users.balloons = {
       isSystemUser = true;
       group = "balloons";
@@ -41,34 +20,32 @@ in
     users.groups.balloons = { };
 
     systemd.services.balloons = {
-      description = "Balloons — DOMjudge balloon dispatcher";
+      description = "Bode — DOMjudge balloon and print-job delivery";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       wantedBy = [ "multi-user.target" ];
 
+      # Bode keeps the rest of its configuration in its database. After the
+      # first deploy, enter on its settings page:
+      # - DOMjudge https://judge.gehack.nl, contest `prelims`, the user and
+      #   password in sops `balloons.domjudge.*`. That account needs the API
+      #   reader role besides balloon access.
+      # - Hidden groups `system`, `jury`, `organization`; no-first-solve group
+      #   `observers`.
+      # - Printer 10.0.0.11:9100, width 576.
+      # - Map URL https://loom.gehack.nl/api/map-image?team_id={team_id}
       environment = {
-        ADDR = listenAddr;
-        DOMJUDGE_URL = dj_url;
-        DOMJUDGE_CONTEST_ID = contest_id;
-        HIDE_GROUP_IDS = hideGroupIDs;
-        NO_FIRST_SOLVE_GROUP_IDS = noFirstSolveGroupIDs;
-        PRINTER_KIND = "escpos";
-        PRINTER_ESCPOS_ADDR = escposAddr;
-        PRINTER_ESCPOS_WIDTH = escposWidth;
-        STATE_DB = "/var/lib/balloons/balloons.db";
-        CONTEST_TZ = config.time.timeZone;
-        SCAN_BASE_URL = "https://${publicHost}";
-        # typst downloads @preview/* packages into XDG_CACHE_HOME at runtime.
-        XDG_CACHE_HOME = "/var/cache/balloons";
+        IP = listenHost;
+        PORT = toString listenPort;
+        # Not the Go version's balloons.db: that has another schema.
+        STATE_DB = "/var/lib/balloons/bode.db";
       };
 
       serviceConfig = {
         ExecStart = lib.getExe balloons-pkg;
-        EnvironmentFile = config.sops.templates."balloons.env".path;
         User = "balloons";
         Group = "balloons";
         StateDirectory = "balloons";
-        CacheDirectory = "balloons";
         Restart = "on-failure";
         RestartSec = 5;
       };
