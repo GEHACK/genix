@@ -1,0 +1,26 @@
+title-text: ""
+desktop-image: "background.png"
+terminal-font: "Unifont Regular 16"
+
++ boot_menu {
+  left = 25%
+  width = 50%
+  top = 2%
+  height = 21%
+  item_font = "Unifont Regular 16"
+  item_color = "#ffffff"
+  selected_item_color = "#fcc419"
+  item_height = 20
+  item_spacing = 4
+}
+
++ label {
+  id = "__timeout__"
+  text = "Starting in %d s"
+  left = 0
+  top = 95%
+  width = 100%
+  align = "center"
+  font = "Unifont Regular 16"
+  color = "#ffffff"
+}
