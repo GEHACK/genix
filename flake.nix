@@ -68,6 +68,7 @@
     }:
     let
       dj_url = "https://judge.gehack.nl";
+      docs_url = "https://docs.gehack.nl";
       loom_url = "https://loom.gehack.nl";
       geproxy_ip = "10.0.0.1";
       contest_subnet = "10.0.0.0/24";
@@ -79,6 +80,7 @@
       specialArgs = {
         inherit
           dj_url
+          docs_url
           loom_url
           geproxy_ip
           contest_subnet
@@ -94,6 +96,8 @@
         # Live demo image points at the public DOMjudge demo instance instead of
         # the contest judge (judge.gehack.nl is only reachable on the contest network).
         dj_url = "https://www.domjudge.org/demoweb/";
+        # The contest DevDocs mirror is only reachable on the contest network too.
+        docs_url = "https://devdocs.io/";
       };
 
       packageOverlays =
@@ -199,7 +203,7 @@
       teammachine-isoModules = commonModules ++ [
         (mkHomeManager {
           users = {
-            gehack = import ./users/gehack;
+            admin = import ./users/gehack;
             team = import ./users/team;
           };
           sharedModules = [

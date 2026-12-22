@@ -61,11 +61,11 @@ Two accounts exist, both with the password **`password`**:
 | User | Role | Password |
 |--------|-------------------------------|------------|
 | `team` | contest user (auto-logged in) | `password` |
-| `gehack` | administrator (`sudo`/`wheel`) | `password` |
+| `admin` | administrator (`sudo`/`wheel`) | `password` |
 
-`sudo` runs without a password prompt — but only as the `gehack` user, which is the only
+`sudo` runs without a password prompt — but only as the `admin` user, which is the only
 administrator. The auto-logged-in `team` user is a plain contest account: it **cannot**
-`sudo`, and `su` to another user is blocked as well. Log in as `gehack` for anything that
+`sudo`, and `su` to another user is blocked as well. Log in as `admin` for anything that
 needs root.
 
 ## The judge website
@@ -91,9 +91,9 @@ submit-and-judge flow end to end.
   after a reboot.
 - **No contest printer, screen streaming or USB lockdown.** Those only exist on real team
   machines at a contest.
-- **The DevDocs bookmark** points at the contest's offline mirror (`docs.gehack.nl`); away
-  from a contest, use [devdocs.io](https://devdocs.io/) instead.
-- **Hostname** is `gehack-iso`.
+- **The DevDocs bookmark** opens the public [devdocs.io](https://devdocs.io/); real team
+  machines use the contest's offline mirror instead.
+- **Hostname** is `euc-iso`.
 - **This is NixOS, not Debian/Ubuntu.** Software is managed declaratively and everything you
   need is already installed — package-manager commands like `apt`, `apt-get` and `dpkg` are
   not present and will not work.

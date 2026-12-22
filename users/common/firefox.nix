@@ -1,6 +1,7 @@
 {
   config,
   dj_url,
+  docs_url,
   lib,
   ...
 }:
@@ -49,7 +50,7 @@
         }
         {
           Title = "DevDocs";
-          URL = "https://docs.gehack.nl";
+          URL = docs_url;
           Placement = "toolbar";
         }
       ];
