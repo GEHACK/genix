@@ -13,6 +13,21 @@ in
   options.geproxy.balloons.enable = lib.mkEnableOption "the balloon dispatcher as proxy site `balloons`";
 
   config = lib.mkIf config.geproxy.balloons.enable {
+    sops.secrets = {
+      "balloons.admin.password" = { };
+      "balloons.runner.password" = { };
+    };
+
+    # Bode refuses to start without both, or when they are equal. Runners open
+    # the balloons page, admins also the settings.
+    sops.templates."balloons.env" = {
+      content = ''
+        ADMIN_PASSWORD=${config.sops.placeholder."balloons.admin.password"}
+        RUNNER_PASSWORD=${config.sops.placeholder."balloons.runner.password"}
+      '';
+      restartUnits = [ "balloons.service" ];
+    };
+
     users.users.balloons = {
       isSystemUser = true;
       group = "balloons";
@@ -26,7 +41,8 @@ in
       wantedBy = [ "multi-user.target" ];
 
       # Bode keeps the rest of its configuration in its database. After the
-      # first deploy, enter on its settings page:
+      # first deploy, log in with the admin password and enter on its settings
+      # page:
       # - DOMjudge https://judge.gehack.nl, contest `prelims`, the user and
       #   password in sops `balloons.domjudge.*`. That account needs the API
       #   reader role besides balloon access.
@@ -43,6 +59,7 @@ in
 
       serviceConfig = {
         ExecStart = lib.getExe balloons-pkg;
+        EnvironmentFile = config.sops.templates."balloons.env".path;
         User = "balloons";
         Group = "balloons";
         StateDirectory = "balloons";

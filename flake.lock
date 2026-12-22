@@ -7,11 +7,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797687292,
-        "narHash": "sha256-iBs+7JtflWbhd2A4hcq0KasVbkBAzl/3YyDtpdXBH3c=",
+        "lastModified": 1797948020,
+        "narHash": "sha256-dm+0RlOt4umYfJcOt4tP6bddNKlPTKz+rU/EoHgbmjk=",
         "owner": "GEHACK",
         "repo": "balloons",
-        "rev": "aa2cd572e92a5b049cc996d6cb789f9a58f6cc19",
+        "rev": "61cdcfcb0f1428d4c72df28588a352a8b645b57d",
         "type": "github"
       },
       "original": {
