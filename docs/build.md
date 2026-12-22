@@ -9,6 +9,16 @@ editors and tooling — packaged as a live USB so you can boot it on almost any 
 installing anything.
 
 <p><a class="download-btn" href="https://iso.gehack.nl/teammachine.iso">Download the ISO</a></p>
+<p id="iso-date"></p>
+<script>
+  // The upload date of the ISO. Stays empty unless the bucket's CORS policy allows this site.
+  fetch("https://iso.gehack.nl/teammachine.iso", { method: "HEAD" }).then((r) => {
+    const date = r.ok && r.headers.get("last-modified");
+    if (date)
+      document.getElementById("iso-date").textContent =
+        "Last built: " + new Date(date).toLocaleDateString("en-GB", { dateStyle: "long" });
+  });
+</script>
 
 The link always serves the latest build. Check your download against the
 [SHA-256 checksum](https://iso.gehack.nl/teammachine.iso.sha256) with

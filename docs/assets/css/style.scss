@@ -3,10 +3,14 @@
 
 @import "{{ site.theme }}";
 
-// EUC green in the site header, matching the boot screen.
+// The desktop wallpaper in the site header, dimmed so the white heading and tagline stay legible.
 .page-header {
   background-color: #034638;
-  background-image: none;
+  background-image:
+    linear-gradient(rgba(3, 70, 56, 0.75), rgba(3, 70, 56, 0.75)),
+    url("../img/wallpaper.png");
+  background-size: cover;
+  background-position: center;
 }
 
 // The theme's footer credits the GitHub organisation that owns the repository.
