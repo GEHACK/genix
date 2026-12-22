@@ -21,6 +21,9 @@ in
     programs.vscode = {
       enable = true;
       mutableExtensionsDir = false;
+      # keep secrets out of the GNOME keyring: without an unlocked one, VS Code's
+      # first start asks the team to pick a password for a new keyring
+      argvSettings.password-store = "basic";
       profiles.default = {
         userSettings = {
           # AI / Copilot: no chat view, setup prompts or command-center button
@@ -91,6 +94,9 @@ in
           ++ [ vscodevim.vim ];
       };
     };
+
+    # VS Code creates this file itself; without force an existing one fails activation
+    home.file.".vscode/argv.json".force = true;
 
     xdg.configFile = lib.mkIf cEnabled {
       "Code/User/tasks.json".text = builtins.toJSON {
