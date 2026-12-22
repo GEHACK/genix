@@ -139,6 +139,7 @@ in
     devdocs.enable = true;
     cds.enable = true;
     cache.enable = true;
+    isoPublish.enable = true;
   };
 
   networking = {

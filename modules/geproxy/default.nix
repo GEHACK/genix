@@ -26,6 +26,7 @@ in
     ./devdocs.nix
     ./fanout.nix
     ./imaged.nix
+    ./iso-publish.nix
     ./judge.nix
     ./loom.nix
     ./monitoring.nix
