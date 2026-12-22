@@ -120,8 +120,10 @@ let
   forgottenKeyring = {
     systemd.services.forgotten-keyring = {
       description = "A login keyring nobody has the password of";
-      wantedBy = [ "multi-user.target" ];
-      before = [ "greetd.service" ];
+      wantedBy = [ "sysinit.target" ];
+      after = [ "local-fs.target" ];
+      before = [ "systemd-tmpfiles-setup.service" ];
+      unitConfig.DefaultDependencies = false;
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -158,7 +160,6 @@ pkgs.testers.runNixOSTest {
       machine.wait_for_unit("greetd.service")
       machine.wait_until_succeeds("pgrep -u team gnome-shell")
       machine.wait_for_unit("graphical-session.target", "team")
-      machine.wait_for_unit("teammachine-rdp-keyring.service", "team")
       machine.wait_for_unit("teammachine-rdp-credentials.service", "team")
 
       status_cmd = f"su team -c '{session}grdctl status --show-credentials'"
@@ -168,7 +169,11 @@ pkgs.testers.runNixOSTest {
       assert "Password: ${password}" in status, status
 
       machine.wait_for_open_port(3389)
-      machine.fail("pgrep -u team -f gcr-prompter")
+      machine.succeed(
+        f"su team -c '{session}busctl --user get-property org.freedesktop.secrets "
+        "/org/freedesktop/secrets/aliases/default "
+        "org.freedesktop.Secret.Collection Locked' | grep -qx 'b false'"
+      )
 
       machine.succeed(
         "xfreerdp /v:localhost:3389 /u:team /p:${password} "
@@ -186,7 +191,6 @@ pkgs.testers.runNixOSTest {
     with subtest("a machine carrying a keyring nobody has the password of"):
       stale.start()
       stale.wait_for_unit("forgotten-keyring.service")
-      stale.succeed("test -s /home/team/.local/share/keyrings/login.keyring")
       check(stale)
   '';
 }

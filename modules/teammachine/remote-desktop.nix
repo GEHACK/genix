@@ -58,8 +58,16 @@ in
   config = lib.mkIf cfg.enable {
     sops.secrets.password.mode = "0444";
 
+    # PAM unlocks the login keyring with the greeter's password and its daemon has
+    # to stay the only one: replacing it mid-session lets D-Bus start a locked one,
+    # which asks the team to choose a keyring password
     services.gnome.gnome-keyring.enable = true;
     services.gnome.gnome-remote-desktop.enable = true;
+
+    # a keyring left behind under another password would stay locked at login
+    systemd.tmpfiles.rules = [
+      "R! ${config.users.users.${cfg.user}.home}/.local/share/keyrings"
+    ];
 
     services.desktopManager.gnome = {
       extraGSettingsOverridePackages = [ pkgs.gnome-remote-desktop ];
@@ -103,47 +111,11 @@ in
         wantedBy = [ "gnome-session.target" ];
       };
 
-      teammachine-rdp-keyring-reset = {
-        description = "Discard a login keyring earlier contest sessions left behind";
-        partOf = [ "graphical-session.target" ];
-        wantedBy = [ "graphical-session.target" ];
-        after = [ "graphical-session.target" ];
-        before = [ "teammachine-rdp-keyring.service" ];
-        unitConfig.ConditionUser = cfg.user;
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "${lib.getExe' pkgs.coreutils "rm"} -rf %h/.local/share/keyrings";
-        };
-      };
-
-      teammachine-rdp-keyring = {
-        description = "Login keyring holding the contest session RDP credentials";
-        partOf = [ "graphical-session.target" ];
-        wantedBy = [ "graphical-session.target" ];
-        after = [
-          "graphical-session.target"
-          "teammachine-rdp-keyring-reset.service"
-        ];
-        before = [ "teammachine-rdp-credentials.service" ];
-        unitConfig.ConditionUser = cfg.user;
-        serviceConfig = {
-          ExecStart = "/run/wrappers/bin/gnome-keyring-daemon --replace --unlock --foreground";
-          StandardInput = "file:${passwordFile}";
-          Restart = "always";
-          RestartSec = 2;
-        };
-      };
-
       teammachine-rdp-credentials = {
         description = "Credentials for contest session remote access";
         partOf = [ "graphical-session.target" ];
         wantedBy = [ "graphical-session.target" ];
-        after = [
-          "graphical-session.target"
-          "teammachine-rdp-keyring.service"
-        ];
-        requires = [ "teammachine-rdp-keyring.service" ];
+        after = [ "graphical-session.target" ];
         before = [ "gnome-remote-desktop.service" ];
         unitConfig.ConditionUser = cfg.user;
         serviceConfig = {
