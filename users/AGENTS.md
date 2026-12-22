@@ -1,4 +1,4 @@
-Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix`. `team` loads on teammachine and teammachine-iso; `gehack` and `users/common` (shared module) also load on geproxy and utility; judgehost and cds load none.
+Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix`. `team` loads on teammachine and teammachine-iso; `gehack` loads on teammachine, geproxy and utility, and on the ISO `users/gehack` is loaded as user `admin`; `users/common` (shared module) loads on all four; judgehost and cds load none.
 
 ## Verify
 - Evaluate with the root `## Verify` command: `teammachine` and `teammachine-iso` for `users/team/`; those two plus `geproxy` and `utility` for `users/common/` or `users/gehack/`.
@@ -12,7 +12,7 @@ Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix
 - `myjava`/`mykotlin` run flags (`-XX:+UseSerialGC -Xss64m -Xms1920m -Xmx1920m`) mirror the judge's run scripts; change them only together with the judge.
 - IDE and LSP JDKs come from `pkgs.contestToolchain.jdk` (Eclipse and NetBeans in `users/team/ides.nix`, jdtls in `users/common/neovim.nix`), never a plain `pkgs.jdk*`.
 - Do not weaken `users/team/nix-block.nix` (unconditional for `team`) or the Firefox `policies` in `users/common/firefox.nix` (extension block, locked homepage) without explicit approval: they are contest lockdown.
-- The only specialArg used here is `dj_url`; the ISO overrides it via `isoSpecialArgs` → `extraSpecialArgs`, so never hardcode the judge URL.
+- The only specialArgs used here are `dj_url` and `docs_url`; the ISO overrides both via `isoSpecialArgs` → `extraSpecialArgs`, so never hardcode the judge or DevDocs URL.
 - JetBrains IDEs come from `users/team/jetbrains-ides.nix` (a plain function, not a module: never add it to `imports`). Use it in every file that references an IDE (`ides.nix`, `intellij.nix`), never `pkgs.intellij-idea`/`pkgs.clion`/`pkgs.pycharm`, or the unwrapped IDE lands in the closure next to the copy. A CLion version bump changes both `permittedInsecurePackages` names in the teammachine and ISO hosts.
 
 ## Traps

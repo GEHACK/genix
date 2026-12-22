@@ -12,7 +12,6 @@
     ../../modules/teammachine/geproxy.nix
     ../../modules/teammachine/languages.nix
     ../../modules/teammachine/locale.nix
-    ../../modules/teammachine/networking.nix
     ../../modules/teammachine/printer.nix
     ../../modules/teammachine/netboot.nix
     ../../modules/teammachine/usbguard.nix
@@ -36,7 +35,7 @@
       misc-packages.enable = true;
     };
 
-    users.gehack = {
+    users.admin = {
       neovim.enable = true;
       firefox.enable = true;
     };
@@ -60,7 +59,7 @@
     openssh.authorizedKeys.keyFiles = [ ../../authorized_keys ];
   };
 
-  users.users.gehack = {
+  users.users.admin = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
     hashedPassword = "$y$j9T$GKsBsZ1X7y96QWFjU8j1x0$VaXm4KxSISIUZk49R7QQXc6opKxDKHOiXPA27zl6Zw8";
@@ -82,7 +81,7 @@
 
   image.fileName = lib.mkForce "teammachine.iso";
   isoImage = {
-    volumeID = lib.mkForce "GEHACK_ISO";
+    volumeID = lib.mkForce "EUC_ISO";
     makeEfiBootable = true;
     makeUsbBootable = true;
     squashfsCompression = "zstd -Xcompression-level 19 -b 1M";
@@ -104,8 +103,8 @@
     enableRedistributableFirmware = true;
   };
 
-  networking.hostName = lib.mkForce "gehack-iso";
+  networking.hostName = lib.mkForce "euc-iso";
 
-  # Allow wifi/bluetooth on the live image
-  boot.blacklistedKernelModules = lib.mkForce [ "algif_aead" ];
+  # The account passwords are published, so sshd must not be reachable from the network.
+  services.openssh.openFirewall = false;
 }

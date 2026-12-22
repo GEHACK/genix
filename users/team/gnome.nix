@@ -49,8 +49,8 @@ in
     enable = true;
     settings = {
       "org/gnome/desktop/background" = {
-        picture-uri = "file://${../../assets/wallpaper.jpeg}";
-        picture-uri-dark = "file://${../../assets/wallpaper.jpeg}";
+        picture-uri = "file://${../../assets/wallpaper.png}";
+        picture-uri-dark = "file://${../../assets/wallpaper.png}";
       };
       "org/gnome/shell" = {
         favorite-apps = ["firefox.desktop"];

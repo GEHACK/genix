@@ -8,7 +8,7 @@ in
   services.greetd.loom-greeter = {
     enable = true;
     logLevel = "debug";
-    backgroundSource = ../../assets/wallpaper.jpeg;
+    backgroundSource = ../../assets/wallpaper.png;
     url = dj_url;
     username = "team";
     password.command = "cat ${config.sops.secrets.password.path}";

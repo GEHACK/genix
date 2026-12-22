@@ -9,7 +9,7 @@ Applies to `docs/`: the public contestant site (`docs/CNAME`), a Jekyll site on 
   - `mygcc`/`mygpp` flags in `docs/index.md` ↔ `users/team/languages.nix`.
   - VS Code `-std=gnu++23` / `-std=gnu23` ↔ `users/team/vscode.nix`; JDK 25 ↔ `jdk = toolchainPkgs.jdk25` in `modules/teammachine/languages.nix`.
   - "Good to know": Nix commands blocked ↔ `users/team/nix-block.nix`; WiFi/Bluetooth off ↔ `boot.blacklistedKernelModules` in `modules/teammachine/networking.nix`; USB ↔ `modules/teammachine/usbguard.nix`; locked homepage ↔ `users/common/firefox.nix`; power off/reboot/log out disabled and USB drives never mounted ↔ `modules/teammachine/lockdown.nix`.
-  - `docs/build.md` ISO facts (filename, hostname `gehack-iso`, GDM autologin, wifi/bluetooth on, sudo rules) ↔ `hosts/teammachine-iso/configuration.nix`; DOMjudge demo URL ↔ `isoSpecialArgs.dj_url` in `flake.nix`.
+  - `docs/build.md` ISO facts (filename, hostname `euc-iso`, GDM autologin, wifi/bluetooth on, sudo rules) ↔ `hosts/teammachine-iso/configuration.nix`; DOMjudge demo and DevDocs URLs ↔ `isoSpecialArgs.dj_url` and `docs_url` in `flake.nix`.
   - Keyboard layouts ↔ `activeKeyboards` in `users/team/gnome.nix`; default printer name **printer** ↔ `ensureDefaultPrinter` in `modules/teammachine/printer.nix`.
   - Command-line tools list in `docs/index.md` ↔ `users/team/misc-packages.nix` (and `vim-full` in `users/team/ides.nix` for gvim).
   - JetBrains "IdeaVim off by default" ↔ `ideaVimOff` in `users/team/ides.nix`.
