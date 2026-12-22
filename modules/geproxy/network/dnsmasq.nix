@@ -77,13 +77,13 @@ let
 
   uplinkSettings = {
     bind-dynamic = true;
-    interface = uplink.interface;
+    interface = [ uplink.interface ] ++ uplink.fallback;
     except-interface = "lo";
     no-resolv = true;
     no-hosts = true;
-    interface-name = lib.mapAttrsToList (_: site: "${site.host},${uplink.interface}/4") (
-      lib.filterAttrs (_: site: site.expose ? uplink) proxy.sites
-    );
+    interface-name = lib.concatMap (
+      site: map (i: "${site.host},${i}/4") ([ uplink.interface ] ++ uplink.fallback)
+    ) (lib.attrValues (lib.filterAttrs (_: site: site.expose ? uplink) proxy.sites));
   };
 
   instances =

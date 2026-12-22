@@ -44,10 +44,12 @@ let
     ++ lib.optional net.pxe.enable ''${iif} udp dport { 69, 49152-65535 } accept comment "pxe"''
     ++ allowRules iif name net.allow;
 
+  uplinkSet = "{ ${lib.concatMapStringsSep ", " (i: ''"${i}"'') ([ uplink.interface ] ++ uplink.fallback)} }";
+
   forward =
     name: net:
     let
-      toUplink = ''iifname "${net.bridge}" oifname "${uplink.interface}"'';
+      toUplink = ''iifname "${net.bridge}" oifname ${uplinkSet}'';
     in
     map (peer: ''iifname "${net.bridge}" oifname "${networks.${peer}.bridge}" accept'') net.reach
     ++ lib.optional (net.internet == "always") "${toUplink} accept"
@@ -66,7 +68,7 @@ let
     _: net:
     lib.optional (
       net.internet != "never"
-    ) ''iifname "${net.bridge}" oifname "${uplink.interface}" ip saddr ${net.subnet} masquerade'';
+    ) ''iifname "${net.bridge}" oifname ${uplinkSet} ip saddr ${net.subnet} masquerade'';
 
   killSwitches = rules (
     name: net: lib.optional (net.internet == "switchable") "chain ${name}_inet { }"
@@ -96,7 +98,7 @@ in
 
           ${rules input networks}
           ${lib.concatStringsSep "\n    " (
-            allowRules ''iifname "${uplink.interface}"'' "uplink" uplink.allow
+            allowRules "iifname ${uplinkSet}" "uplink" uplink.allow
           )}
         }
 

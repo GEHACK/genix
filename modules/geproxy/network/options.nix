@@ -182,7 +182,18 @@ in
       interface = mkOption {
         type = types.str;
         example = "wlp6s0";
-        description = "Interface carrying upstream internet access; the only one NAT masquerades to.";
+        description = "Preferred interface carrying upstream internet access; NAT masquerades to it and the `fallback` ones only.";
+      };
+
+      fallback = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        example = [ "wlp6s0" ];
+        description = ''
+          Further uplinks, in order of preference after `interface`. Each gets DHCP and NAT; a lower
+          route metric makes the earlier one win, so traffic moves on when its link or lease goes away
+          (not when the upstream beyond a live link stops routing).
+        '';
       };
 
       allow = mkOption {

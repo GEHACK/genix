@@ -21,7 +21,8 @@ in
 
   geproxy = {
     uplink = {
-      interface = "wlp6s0";
+      interface = "eno1";
+      fallback = [ "wlp6s0" ];
       allow = [ "ssh" ];
     };
 
@@ -63,10 +64,7 @@ in
       };
 
       admin = {
-        interfaces = [
-          "eno1"
-          "eno2"
-        ];
+        interfaces = [ "eno2" ];
         address = admin_ip;
         subnet = admin_subnet;
         internet = "always";

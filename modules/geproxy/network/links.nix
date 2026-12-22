@@ -1,6 +1,7 @@
 { lib, config, ... }:
 let
   inherit (config.geproxy) uplink networks;
+  uplinks = [ uplink.interface ] ++ uplink.fallback;
 
   prefixLength = subnet: lib.toInt (lib.last (lib.splitString "/" subnet));
 in
@@ -24,9 +25,9 @@ in
           ];
         }
       ) networks
-      // {
-        ${uplink.interface}.useDHCP = true;
-      };
+      // lib.genAttrs uplinks (_: {
+        useDHCP = true;
+      });
   };
 
   systemd.network = {
@@ -41,9 +42,16 @@ in
         linkConfig.RequiredForOnline = "no";
       }
     ) networks
-    // {
-      "40-${uplink.interface}".networkConfig.MulticastDNS = true;
-    };
+    // lib.listToAttrs (
+      lib.imap0 (
+        i: name:
+        lib.nameValuePair "40-${name}" {
+          networkConfig.MulticastDNS = true;
+          # Beats networkd's per-type defaults (wifi 600, ethernet 1024); earlier in the list wins.
+          dhcpV4Config.RouteMetric = 100 * (i + 1);
+        }
+      ) uplinks
+    );
   };
 
   boot.kernel.sysctl = {
