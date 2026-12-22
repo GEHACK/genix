@@ -1,13 +1,13 @@
 ---
-title: GEHACK Contest Environment
+title: ICPC EUC Contest Environment
 description: What you get on a team workstation — editors, compilers, tooling, and how to submit
 ---
 
-A standard **GNOME desktop on NixOS 26.05**. Firefox is the browser: it sits in the dock
+A standard **GNOME desktop on NixOS 26.11**. Firefox is the browser: it sits in the dock
 and opens on the contest judge when you log in. Everything below is installed and ready the
 moment you log in — nothing to set up.
 
-> Want to run this environment yourself? See **[The GEHACK Live Image](build.md)**.
+> Want to run this environment yourself? See **[The ICPC EUC Live Image](build.md)**.
 
 ## Desktop
 
@@ -157,10 +157,10 @@ $ lp solution.cpp
   and the printer; other machines on the contest network are blocked.
 - **Firefox is locked down**: extensions cannot be installed and the homepage is fixed to
   the judge.
-- **USB devices plugged in after the machine has started are blocked.** Ask a GEHACK
+- **USB devices plugged in after the machine has started are blocked.** Ask a contest
   volunteer if you need to connect something.
 - **Power off, reboot and log out are disabled**, and USB drives are never mounted. Ask a
-  GEHACK volunteer if your machine needs a restart.
+  contest volunteer if your machine needs a restart.
 - **WiFi and Bluetooth are disabled.**
 - **Your screen and webcam are streamed** to the contest organisation.
 - **Nix commands are disabled** for the contest account; everything you need is already

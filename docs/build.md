@@ -1,10 +1,10 @@
 ---
-title: The GEHACK Live Image
-description: The bootable GEHACK contest workstation — write it to a USB stick, boot, and you're in
+title: The ICPC EUC Live Image
+description: The bootable ICPC EUC contest workstation — write it to a USB stick, boot, and you're in
 ---
 
-The GEHACK workstation ships as a single bootable image, **`teammachine.iso`**. It is
-the same **NixOS 26.05** system as a real team machine — same GNOME desktop, compilers,
+The ICPC EUC workstation ships as a single bootable image, **`teammachine.iso`**. It is
+the same **NixOS 26.11** system as a real team machine — same GNOME desktop, compilers,
 editors and tooling — packaged as a live USB so you can boot it on almost any PC without
 installing anything.
 

@@ -3,19 +3,15 @@
 
 @import "{{ site.theme }}";
 
-// Background photo in the site header, with a translucent brand-gradient
-// overlay so the white heading and tagline stay legible on any image.
+// EUC green in the site header, matching the boot screen.
 .page-header {
-  background-image:
-    linear-gradient(
-      120deg,
-      rgba(21, 87, 153, 0.85),
-      rgba(21, 153, 87, 0.7)
-    ),
-    url("../img/background.jpeg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-color: #034638;
+  background-image: none;
+}
+
+// The theme's footer credits the GitHub organisation that owns the repository.
+.site-footer-owner {
+  display: none;
 }
 
 // Prominent call-to-action download button on the light content background.

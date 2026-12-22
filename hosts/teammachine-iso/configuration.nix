@@ -14,8 +14,10 @@
     ../../modules/teammachine/locale.nix
     ../../modules/teammachine/printer.nix
     ../../modules/teammachine/netboot.nix
+    ../../modules/teammachine/splash.nix
     ../../modules/teammachine/usbguard.nix
     ../../modules/teammachine/user-tools.nix
+    ./boot-menu.nix
   ];
 
   teammachine = {
@@ -48,22 +50,15 @@
   security.pam.services.su.requireWheel = true;
   programs.zsh.enable = true;
 
-  users.users.root.openssh.authorizedKeys.keyFiles = [
-    ../../authorized_keys
-    ../../fanout_pubkey
-  ];
-
   users.users.team = {
     isNormalUser = true;
     hashedPassword = "$y$j9T$GKsBsZ1X7y96QWFjU8j1x0$VaXm4KxSISIUZk49R7QQXc6opKxDKHOiXPA27zl6Zw8";
-    openssh.authorizedKeys.keyFiles = [ ../../authorized_keys ];
   };
 
   users.users.admin = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
     hashedPassword = "$y$j9T$GKsBsZ1X7y96QWFjU8j1x0$VaXm4KxSISIUZk49R7QQXc6opKxDKHOiXPA27zl6Zw8";
-    openssh.authorizedKeys.keyFiles = [ ../../authorized_keys ];
     shell = pkgs.zsh;
   };
 
