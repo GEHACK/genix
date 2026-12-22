@@ -80,7 +80,7 @@
   systemd.services."getty@tty1".enable = false;
   systemd.services."autovt@tty1".enable = false;
 
-  image.fileName = lib.mkForce "gehack-teammachine.iso";
+  image.fileName = lib.mkForce "teammachine.iso";
   isoImage = {
     volumeID = lib.mkForce "GEHACK_ISO";
     makeEfiBootable = true;

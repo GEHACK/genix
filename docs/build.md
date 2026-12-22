@@ -3,16 +3,16 @@ title: The GEHACK Live Image
 description: The bootable GEHACK contest workstation — write it to a USB stick, boot, and you're in
 ---
 
-The GEHACK workstation ships as a single bootable image, **`gehack-teammachine.iso`**. It is
+The GEHACK workstation ships as a single bootable image, **`teammachine.iso`**. It is
 the same **NixOS 26.05** system as a real team machine — same GNOME desktop, compilers,
 editors and tooling — packaged as a live USB so you can boot it on almost any PC without
 installing anything.
 
-<p><a class="download-btn" href="https://iso.gehack.nl/gehack-teammachine.iso">Download the ISO</a></p>
+<p><a class="download-btn" href="https://iso.gehack.nl/teammachine.iso">Download the ISO</a></p>
 
 The link always serves the latest build. Check your download against the
-[SHA-256 checksum](https://iso.gehack.nl/gehack-teammachine.iso.sha256) with
-`sha256sum -c gehack-teammachine.iso.sha256` (run next to the downloaded ISO).
+[SHA-256 checksum](https://iso.gehack.nl/teammachine.iso.sha256) with
+`sha256sum -c teammachine.iso.sha256` (run next to the downloaded ISO).
 
 > Looking for what's *on* the machine? See the **[Contest Environment](index.md)**.
 
@@ -27,14 +27,14 @@ partition).
 ### GUI (any OS, easiest)
 
 [balenaEtcher](https://etcher.balena.io/) works on Linux, macOS and Windows: select
-`gehack-teammachine.iso`, select the USB stick, click **Flash**. On Windows, [Rufus](https://rufus.ie/)
+`teammachine.iso`, select the USB stick, click **Flash**. On Windows, [Rufus](https://rufus.ie/)
 is a good alternative (use *DD Image* mode when prompted).
 
 ### Linux
 
 ```bash
 lsblk                            # identify the USB, e.g. /dev/sdb (NOT /dev/sdb1)
-sudo dd if=gehack-teammachine.iso of=/dev/sdb bs=4M status=progress oflag=sync
+sudo dd if=teammachine.iso of=/dev/sdb bs=4M status=progress oflag=sync
 sync
 ```
 
@@ -43,7 +43,7 @@ sync
 ```bash
 diskutil list                    # identify the USB, e.g. /dev/disk4
 diskutil unmountDisk /dev/disk4
-sudo dd if=gehack-teammachine.iso of=/dev/rdisk4 bs=4m   # note: rdisk4 is faster than disk4
+sudo dd if=teammachine.iso of=/dev/rdisk4 bs=4m   # note: rdisk4 is faster than disk4
 diskutil eject /dev/disk4
 ```
 
