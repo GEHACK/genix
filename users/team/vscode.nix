@@ -44,7 +44,7 @@ in
           "update.mode" = "none";
           "update.showReleaseNotes" = false;
           "extensions.autoCheckUpdates" = false;
-          "extensions.autoUpdate" = false;
+          "extensions.autoUpdate" = "off"; # false makes VS Code try to migrate the read-only settings
           "extensions.ignoreRecommendations" = true;
           "telemetry.telemetryLevel" = "off";
 
