@@ -7,7 +7,7 @@
 let
   bucket = "gehack-iso";
   # Public name; the build itself writes iso/nixos-<label>-<system>.iso whatever image.fileName says.
-  isoName = "gehack-teammachine.iso";
+  isoName = "teammachine.iso";
   stateDir = "/var/lib/iso-publish";
 
   isoPublish = pkgs.writeShellApplication {
