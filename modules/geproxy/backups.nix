@@ -302,6 +302,16 @@ let
         flock -w 600 8 || fail "$1 stays locked"
       }
 
+      # One command at a time for a team and for a machine, also across ssh
+      # sessions, held until the command ends. Not the lock of the periodic
+      # backups: those are waited for. Called after keep_log, whose tee would
+      # otherwise inherit the lock and hold it a little longer than the command.
+      claim() { # <lock name> <what it is>
+        local fd
+        exec {fd}>"/run/lock/backups-job-$1.lock"
+        flock -n "$fd" || fail "$2 is busy with another command"
+      }
+
       # Copies a backup to a station and restores it there. Not split with $(...):
       # `set -e` is off inside a command substitution.
       restore_to() {
@@ -460,14 +470,17 @@ let
         valid_backup "$1"
         valid_ip "$2"
         [ -d "${dir}/$1" ] || fail "no backup $1"
+        claim "$2" "$2"
         ssh -n "root@$2" team-restore --check
         restore_to "$1" "$2"
         ;;
       now)
         team="" current="" result=failed
         keep_log
+        claim "team-$id" "team $id"
         load_team
         [ -n "$current" ] || fail "$team has no seat"
+        claim "$current" "$current"
         to=$current
         backup-station "$current" || fail "no backup of $team, $current was skipped or failed"
         backup=$(team_backups "$id" | tail -n 1)
@@ -478,8 +491,12 @@ let
         team="" current="" result=failed
         [ -z "$backup" ] || [ -z "$fresh" ] || usage
         keep_log
+        # Before looking who sits where, so that stays true until we are done.
+        claim "team-$id" "team $id"
+        claim "$to" "$to"
         load_team
         [ "$to" != "$current" ] || fail "$team already sits at $to, use backups rollback"
+        [ -z "$current" ] || claim "$current" "$current"
         [ -z "$other" ] || fail "$to belongs to $other"
         ssh -n "root@$to" test -d /btrfs/team || fail "$to is not reachable"
 
@@ -522,8 +539,10 @@ let
       rollback)
         team="" current="" result=failed
         keep_log
+        claim "team-$id" "team $id"
         load_team
         [ -n "$current" ] || fail "$team has no seat"
+        claim "$current" "$current"
         to=$current
         team_backups "$id" | grep -xF "$backup" >/dev/null || fail "$backup is not a backup of $team"
         if [ -n "$backup_first" ]; then
@@ -538,7 +557,11 @@ let
       assign)
         team="" current="" result=failed
         keep_log
+        claim "team-$id" "team $id"
+        claim "$to" "$to"
         load_team
+        # Once per machine: a second lock of our own would refuse us.
+        [ -z "$current" ] || [ "$current" = "$to" ] || claim "$current" "$current"
         assign "$to" || fail "loom did not assign $to to $team"
         result=ok
         echo "backups: $team now sits at $to"
