@@ -1,6 +1,6 @@
 _: {
   imports = [
-    ./boot.nix
+    ../grub-efi.nix
     ./cds.nix
     ./mdns.nix
     ./users.nix

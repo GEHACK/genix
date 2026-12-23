@@ -1,6 +1,6 @@
 _: {
   imports = [
-    ./boot.nix
+    ../grub-efi.nix
     ./desktop.nix
     ./guest.nix
     ./launchers.nix
