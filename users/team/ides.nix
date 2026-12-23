@@ -95,7 +95,17 @@ in
       ++ lib.optionals ((langs.java.enable || langs.kotlin.enable) && cfg.jetbrains.enable) [ jetbrains.idea ]
       ++ lib.optionals (langs.cpp.enable && cfg.jetbrains.enable) [ jetbrains.clion ]
       ++ lib.optionals langs.java.enable [
-        (pkgs.eclipses.override { jdk25 = pkgs.contestToolchain.jdk; }).eclipse-java
+        # Same nixpkgs as the contest JDK: its GTK/WebKit libraries load into that JVM and must match its glibc.
+        ((pkgs.toolchainPkgs.eclipses.override { jdk = pkgs.contestToolchain.jdk; }).eclipse-java.overrideAttrs
+          (old: {
+            # The system Mesa driver needs a newer glibc than this Eclipse runs on.
+            buildCommand = old.buildCommand + ''
+              wrapProgram $out/bin/eclipse \
+                --set __EGL_VENDOR_LIBRARY_FILENAMES ${pkgs.toolchainPkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json \
+                --set GBM_BACKENDS_PATH ${pkgs.toolchainPkgs.mesa}/lib/gbm
+            '';
+          })
+        )
         (pkgs.netbeans.override { jdk21 = pkgs.contestToolchain.jdk; })
       ]
       ++ lib.optionals langs.cpp.enable [ pkgs.codeblocksFull ]
