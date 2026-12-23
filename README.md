@@ -65,7 +65,15 @@ Acts as the contest network router. Runs on hardware with multiple NICs bridged 
 - systemd-resolved runs with `MulticastDNS=resolve` so geproxy can resolve `.local` names announced on either bridge
 - `wol` wakes every machine in every network's lease file
 
-Every service is behind a `geproxy.<service>.enable` toggle in the host file: `ntp`, `ddns`, `loomDns`, `cuproxy`, `imaged`, `balloons`, `devdocs`, `cds`.
+Every service is behind a `geproxy.<service>.enable` toggle in the host file: `ntp`, `ddns`, `loomDns`, `cuproxy`, `imaged`, `balloons`, `stoelendans`, `devdocs`, `cds`.
+
+**Backups** — geproxy pulls `/home/team` off every team machine every five minutes. When a laptop crashes, open `stoelendans.gehack.nl` or run on geproxy:
+
+```bash
+backups teams                      # teams, seats and their latest backup
+backups move <team id> <ip>        # restore the latest backup there and reassign the seat
+backups rollback <team id> <ip>/team.<time>
+```
 
 **imaged** runs as native NixOS services (`imaged-server` + `imaged-tftp`) for disk imaging and deployment of teammachines over the contest network. PXE clients use `http://10.0.0.1:8080/boot/boot.ipxe` directly.
 
@@ -82,6 +90,7 @@ Every service is behind a `geproxy.<service>.enable` toggle in the host file: `n
 | `loom.gehack.nl` | loom-backend, behind the authentik login except station gRPC and `/api` | 443 | 443 | — | 443 |
 | `docs.gehack.nl` | DevDocs container | 443 | 443 | 443 | — |
 | `balloons.gehack.nl` | balloons dispatcher | 443 | — | — | — |
+| `stoelendans.gehack.nl` | [stoelendans](https://github.com/BHenkemans/stoelendans), move or roll back a team, personal accounts (sops `stoelendans.accounts`) | 443 | — | — | — |
 | `cds.gehack.nl` | CDS at `cds.local:8443` over mDNS (`geproxy.cds.url`), certificate not verified | 443, 8443 | 8443 | — | — |
 | `imaged.gehack.nl` | imaged UI, behind the authentik login | 443 | — | — | 443 |
 
