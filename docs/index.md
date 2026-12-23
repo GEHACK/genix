@@ -13,10 +13,10 @@ moment you log in — nothing to set up.
 
 | | |
 |---|---|
-| Operating system | NixOS 26.05 |
+| Operating system | NixOS 26.11 |
 | Desktop | GNOME (Wayland) |
 | Browser | Firefox |
-| Keyboard layouts | US and NL (switch from the GNOME top bar) |
+| Keyboard layouts | US, NL, US Dvorak, Programmer Dvorak and Belgian (switch from the GNOME top bar) |
 | Shell | Bash by default; Zsh is installed too (with autosuggestions and syntax highlighting) |
 | Trackpad | Press <kbd>Super</kbd>+<kbd>T</kbd> (or the laptop's touchpad key), or run **Toggle Trackpad**, to switch it off while typing and back on |
 
@@ -162,6 +162,6 @@ $ lp solution.cpp
 - **Power off, reboot and log out are disabled**, and USB drives are never mounted. Ask a
   contest volunteer if your machine needs a restart.
 - **WiFi and Bluetooth are disabled.**
-- **Your screen and webcam are streamed** to the contest organisation.
+- **Your screen, webcam and microphone are streamed** to the contest organisation.
 - **Nix commands are disabled** for the contest account; everything you need is already
   installed.
