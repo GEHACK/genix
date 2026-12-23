@@ -42,7 +42,7 @@ let
   };
 in
 {
-  options.geproxy.isoPublish.enable = lib.mkEnableOption "hourly rebuild of the live ISO from main and upload to R2 (iso.gehack.nl)";
+  options.geproxy.isoPublish.enable = lib.mkEnableOption "rebuild of the live ISO from main and upload to R2 (iso.gehack.nl), hourly at night";
 
   config = lib.mkIf config.geproxy.isoPublish.enable {
     sops.secrets = {
@@ -64,11 +64,16 @@ in
     };
     users.groups.iso-publish = { };
 
+    # The build runs in the nix daemon: it only gets what contest traffic leaves over.
+    nix.daemonCPUSchedPolicy = "idle";
+    nix.daemonIOSchedClass = "idle";
+
     systemd.services.iso-publish = {
       description = "Rebuild the live ISO from main and publish it to R2";
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
-      startAt = "hourly";
+      # Night only: a contest never runs then. Not Persistent, a missed run must not catch up by day.
+      startAt = "*-*-* 00..05:00";
       environment = {
         RCLONE_CONFIG_R2_TYPE = "s3";
         RCLONE_CONFIG_R2_PROVIDER = "Cloudflare";

@@ -6,6 +6,7 @@ Applies to `modules/geproxy/` (geproxy host only) and `modules/geproxy/network/`
 - dnsmasq config is checked only when the service starts (`ExecStartPre … --test` in `network/dnsmasq.nix`), never at eval or build.
 
 ## Rules
+- A contest never runs at night. Scheduled heavy work (`iso-publish`: ISO build and upload) runs only then (`startAt = "*-*-* 00..05:00"`, Europe/Amsterdam), without `Persistent`, so a missed run does not catch up during the day.
 - A port a network may reach: register `geproxy.ports.<name>.{tcp,udp}` inside the module's `mkIf`, then add `<name>` to `geproxy.networks.<net>.allow` (or `uplink.allow`) in `hosts/geproxy/configuration.nix`. A name in `allow` with no `ports` entry (e.g. a disabled module) is an eval error.
 - Do not register Caddy ports in `ports`: `network/firewall.nix` opens every port listed in a site's `expose.<net>` (plus 80 when 443 is listed).
 - A web service: set `geproxy.proxy.sites.<name>.upstream` (and `login`/`extraConfig`) in the module; the host file sets `expose`/`tunnel`. `upstream` has no default, so disabling a module whose site the host still exposes fails eval.
