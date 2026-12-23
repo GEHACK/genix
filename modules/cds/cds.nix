@@ -14,12 +14,15 @@
       "cds.analyst.password" = { };
     };
 
+    sops.templates."cds.env".restartUnits = [ "docker-cds.service" ];
     sops.templates."cds.env".content = ''
       ADMIN_PASSWORD=${config.sops.placeholder."cds.admin.password"}
       PRESADMIN_PASSWORD=${config.sops.placeholder."cds.presadmin.password"}
       PRESENTATION_PASSWORD=${config.sops.placeholder."cds.presentation-client.password"}
       LIVE_PASSWORD=${config.sops.placeholder."cds.analyst.password"}
     '';
+    # The container reads the contest id from here only when it starts.
+    sops.templates."cdsConfig.xml".restartUnits = [ "docker-cds.service" ];
     sops.templates."cdsConfig.xml".content = ''
       <cds>
         <contest location="/contest" recordReactions="true">
@@ -31,6 +34,7 @@
         </contest>
       </cds>
     '';
+    sops.templates."server.xml".restartUnits = [ "docker-cds.service" ];
     sops.templates."server.xml".content = ''
       <server description="ICPC contest data server">
         <javaVirtualMachine>
