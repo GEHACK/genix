@@ -405,6 +405,16 @@ pkgs.testers.runNixOSTest {
         for command in ["state", "history", "team 1", f"log {history()['log']}"]:
           geproxy.succeed(f"su nobody -s /bin/sh -c 'LOOM_TOKEN_FILE=/tmp/token backups {command}'")
 
+      with subtest("asking a dead seat for a fresh backup still moves the team"):
+        seat1.shutdown()
+        output = geproxy.succeed(f"backups move 1 {ip2} --fresh")
+        assert "is not reachable, so the latest backup is used" in output, output
+        assert marker(seat2) == "four"
+        seat1.start()
+        seat1.wait_for_unit("sshd.service")
+        seat1.wait_for_unit("greetd.service")
+        geproxy.succeed(f"backups move 1 {ip1}")
+
       with subtest("moving with a fresh backup of the old seat"):
         write_marker(seat1, "five")
         geproxy.succeed(f"backups move 1 {ip2} --fresh")
