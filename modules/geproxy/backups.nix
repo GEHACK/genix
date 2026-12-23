@@ -134,10 +134,12 @@ let
 
       if out=$(live); then
         if [ -w ${dir} ]; then
-          cache=$(mktemp ${dir}/.loom.json.XXXXXX)
-          printf '%s\n' "$out" >"$cache"
-          chmod 0644 "$cache"
-          mv "$cache" ${dir}/loom.json
+          # On a full disk, go on: a move needs what loom says, not the copy of it.
+          if ! { cache=$(mktemp ${dir}/.loom.json.XXXXXX) && printf '%s\n' "$out" >"$cache" \
+            && chmod 0644 "$cache" && mv "$cache" ${dir}/loom.json; }; then
+            echo "backup-seats: warning: could not save what loom reports in ${dir}" >&2
+            rm -f "$cache"
+          fi
         fi
       elif [ -r ${dir}/loom.json ]; then
         out=$(jq -c '.loom = false' ${dir}/loom.json)
@@ -351,7 +353,7 @@ let
       keep_log() {
         log="$(date +%Y%m%dT%H%M%S)-$action-$$.log"
         umask 022
-        mkdir -p ${dir}/logs
+        mkdir -p ${dir}/logs || true # tee says so and goes on without the log
         # -p: if whoever ran this leaves, the work and the log still go on.
         exec > >(tee -p "${dir}/logs/$log") 2>&1
         trap record EXIT
@@ -359,13 +361,16 @@ let
 
       record() {
         trap - EXIT
-        # Not glued to a line that was cut off.
-        [ -z "$(tail -c 1 ${dir}/history.jsonl 2>/dev/null)" ] || echo >>${dir}/history.jsonl
-        jq -nc --arg time "$(date -Iseconds)" --arg by "$by" --arg action "$action" --arg team_id "$id" \
-          --arg team "$team" --arg from "$current" --arg to "$to" --arg backup "$backup" --arg result "$result" \
-          --arg log "$log" \
-          '$ARGS.named | map_values(if . == "" then null else . end)' >>${dir}/history.jsonl
-        chmod 0644 ${dir}/history.jsonl
+        # Not glued to a line that was cut off. When it cannot be written, the
+        # work is still done: the exit code says how that went.
+        if ! { { [ -z "$(tail -c 1 ${dir}/history.jsonl 2>/dev/null)" ] || echo >>${dir}/history.jsonl; } \
+          && jq -nc --arg time "$(date -Iseconds)" --arg by "$by" --arg action "$action" --arg team_id "$id" \
+            --arg team "$team" --arg from "$current" --arg to "$to" --arg backup "$backup" --arg result "$result" \
+            --arg log "$log" \
+            '$ARGS.named | map_values(if . == "" then null else . end)' >>${dir}/history.jsonl \
+          && chmod 0644 ${dir}/history.jsonl; }; then
+          echo "backups: warning: could not write this to the history" >&2
+        fi
         case $result in
         ok) exit 0 ;;
         unassigned) exit 3 ;;

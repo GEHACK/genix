@@ -457,6 +457,24 @@ pkgs.testers.runNixOSTest {
         geproxy.succeed(f"backups move 1 {ip2} --fresh")
         assert marker(seat2) == "five"
 
+      with subtest("a move works on a full disk"):
+        # Large enough that btrfs does not tuck it away in its metadata.
+        rpc("map.v1.MapService/UpdateMap", {"id": map_id, "updated": [
+          {"wall": {"id": str(uuid.uuid4()), "start": {"x": 0, "y": y}, "end": {"x": 800, "y": y}}}
+          for y in range(200)
+        ]})
+        geproxy.execute("cd /srv/backups; for size in 1M 4k; do dd if=/dev/zero of=fill.$size bs=$size; sync; done")
+        geproxy.fail("head -c 8000 /dev/zero > /srv/backups/probe")
+        assert state()["disk_used"] >= 99, state()
+        output = geproxy.succeed(f"backups move 1 {ip1} 2>&1")
+        assert "could not save what loom reports" in output, output
+        assert "could not write this to the history" in output, output
+        assert marker(seat1) == "five" and domjudge_ip("1") == ip1
+        geproxy.succeed("rm /srv/backups/fill.* /srv/backups/probe && sync")
+        geproxy.fail("ls /srv/backups/.loom.json.*")
+        geproxy.succeed(f"backups move 1 {ip2}")
+        assert history()["to"] == ip2, history()
+
       with subtest("a team or machine another command works on is refused"):
         for held, command in [
           (ip1, f"move 1 {ip1}"),
