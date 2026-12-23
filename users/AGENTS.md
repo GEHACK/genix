@@ -1,4 +1,4 @@
-Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix`. `team` loads on teammachine and teammachine-iso; `gehack` loads on teammachine, geproxy and utility, and on the ISO `users/gehack` is loaded as user `admin`; `users/common` (shared module) loads on all four; judgehost and cds load none.
+Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix`. `team` loads on teammachine and teammachine-iso; `users/gehack` loads as `admin_user` (`flake.nix`, default `gehack`) on teammachine, geproxy and utility, and as user `admin` on the ISO; `users/common` (shared module) loads on all four; judgehost and cds load none.
 
 ## Verify
 - Evaluate with the root `## Verify` command: `teammachine` and `teammachine-iso` for `users/team/`; those two plus `geproxy` and `utility` for `users/common/` or `users/gehack/`.
@@ -6,7 +6,7 @@ Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix
 
 ## Rules
 - Register a new file in the `imports` of `users/common/default.nix`, `users/team/default.nix` or `users/gehack/default.nix`, or it never loads.
-- Declare HM toggles as `options.teammachine.<feature>` and gate with `lib.mkIf`. Hosts set them via `teammachine.users.<user>` (`hosts/teammachine/configuration.nix`, `hosts/teammachine-iso/configuration.nix`); geproxy and utility set `home-manager.users.gehack.teammachine.*` directly (`hosts/geproxy/configuration.nix`, `modules/utility/users.nix`). Rename an option at every one of these sites.
+- Declare HM toggles as `options.teammachine.<feature>` and gate with `lib.mkIf`. Hosts set them via `teammachine.users.<user>` (`hosts/teammachine/configuration.nix`, `hosts/teammachine-iso/configuration.nix`); geproxy and utility set `home-manager.users.${admin_user}.teammachine.*` directly (`hosts/geproxy/configuration.nix`, `modules/utility/users.nix`). Rename an option at every one of these sites.
 - `pkgs` here is the system `pkgs` (`useGlobalPkgs = true` in `flake.nix`): put overlays and `nixpkgs.config` in a system module, not in `users/`.
 - `users/team/languages.nix` wrapper flags (`mygcc`, `mygpp`, `mypython`, `myjavac`, `myjava`, `mykotlinc`, `mykotlin`) and the VS Code build tasks in `users/team/vscode.nix` are published to contestants: update `docs/index.md` (and the `README.md` toolchain list) in the same change.
 - `myjava`/`mykotlin` run flags (`-XX:+UseSerialGC -Xss64m -Xms1920m -Xmx1920m`) mirror the judge's run scripts; change them only together with the judge.

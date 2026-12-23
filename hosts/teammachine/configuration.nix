@@ -1,4 +1,4 @@
-{ config, pkgs, ... }: {
+{ config, pkgs, admin_user, ... }: {
   imports = [
     ./disko.nix
     ../../modules
@@ -38,7 +38,7 @@
     };
     remoteDesktop.enable = true;
 
-    users.gehack = {
+    users.${admin_user} = {
       neovim.enable = true;
       firefox.enable = true;
       trackpad.enable = true;
