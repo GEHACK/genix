@@ -14,26 +14,87 @@ let
       pkgs.util-linux
     ];
     text = ''
-      if loginctl show-user team >/dev/null 2>&1; then
-        echo "team-restore: team is logged in, log out first" >&2
+      usage() {
+        echo "usage: team-restore --check | --logout | --login | [--logout] /btrfs/restore/<snapshot>" >&2
         exit 1
-      fi
-      if [ "''${1:-}" = --check ]; then
+      }
+      fail() {
+        echo "team-restore: $1" >&2
+        exit 1
+      }
+
+      logged_in() { loginctl show-user team >/dev/null 2>&1; }
+      logged_out() { ! logged_in; }
+      greeter=nl.luukblankenstijn.loom.GreeterService
+
+      wait_for() {
+        for _ in {1..30}; do
+          "$@" >/dev/null 2>&1 && return 0
+          sleep 1
+        done
+        return 1
+      }
+
+      logout=
+      case "''${1:-}" in
+      --check)
+        logged_out || fail "team is logged in, log out first"
         exit 0
+        ;;
+      --login)
+        logged_in && exit 0
+        if wait_for busctl --system status "$greeter" \
+          && busctl --system call "$greeter" /nl/luukblankenstijn/loom/GreeterService "$greeter" Login \
+          && wait_for logged_in; then
+          exit 0
+        fi
+        fail "the greeter did not log team in"
+        ;;
+      --logout)
+        logout=1
+        shift
+        ;;
+      "")
+        usage
+        ;;
+      esac
+
+      received="''${1:-}"
+      if [ -z "$logout" ]; then
+        logged_out || fail "team is logged in, log out first"
+      fi
+      if [ -n "$received" ]; then
+        [ -d "$received" ] || fail "$received does not exist"
+        owner=$(stat -c %u "$received")
+        uid=$(id -u team)
+        [ "$owner" = "$uid" ] || fail "$received belongs to uid $owner, team is uid $uid here"
       fi
 
-      received="''${1:?usage: team-restore --check | /btrfs/restore/<snapshot>}"
-      [ -d "$received" ] || { echo "team-restore: $received does not exist" >&2; exit 1; }
+      back_to_greeter() {
+        mountpoint -q /home/team || mount /home/team || echo "team-restore: could not mount /home/team" >&2
+        systemctl start greetd
+      }
+      trap back_to_greeter EXIT
+
+      # Also without a session, so that nobody logs in halfway.
+      systemctl stop greetd
+      loginctl terminate-user team 2>/dev/null || true
+      wait_for logged_out || fail "the team session does not end"
+      [ -n "$received" ] || exit 0
 
       shopt -s nullglob
-      umount /home/team
-      for old in /btrfs/team.replaced-* /btrfs/snapshots/team.*; do
-        btrfs subvolume delete "$old"
-      done
+      old=(/btrfs/team.replaced-* /btrfs/snapshots/team.*)
+      [ ! -e /btrfs/team.new ] || btrfs subvolume delete /btrfs/team.new
+      btrfs subvolume snapshot "$received" /btrfs/team.new
+      # -R: a session leaves mounts such as .gvfs behind in the home folder.
+      systemctl stop home-manager-team.service
+      umount -R /home/team
       mv /btrfs/team "/btrfs/team.replaced-$(date +%Y%m%dT%H%M%S)"
-      btrfs subvolume snapshot "$received" /btrfs/team
-      btrfs subvolume delete "$received"
+      mv /btrfs/team.new /btrfs/team
       mount /home/team
+      systemctl start home-manager-team.service \
+        || echo "team-restore: home-manager failed, see journalctl -u home-manager-team" >&2
+      btrfs subvolume delete "''${old[@]}" "$received"
       echo "team-restore: /home/team is restored from $(basename "$received")" >&2
     '';
   };
