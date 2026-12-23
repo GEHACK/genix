@@ -57,7 +57,7 @@ let
       dhcp-authoritative = true;
       dhcp-ignore-clid = true;
       dhcp-leasefile = "/var/lib/dnsmasq-${name}/dnsmasq.leases";
-      dhcp-range = lib.concatStringsSep "," ([ net.bridge ] ++ net.dhcp.range ++ [ "infinite" ]);
+      dhcp-range = lib.concatStringsSep "," ([ net.bridge ] ++ net.dhcp.range ++ [ "30d" ]);
       dhcp-option = map (option: "${net.bridge},${toString option},${net.address}") (
         [
           3
