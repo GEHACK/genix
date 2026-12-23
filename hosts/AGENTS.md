@@ -25,5 +25,5 @@ Applies to `hosts/*/` (all six hosts) and the host-facing rules of `modules/cds/
 - judgehost and utility import `modules/teammachine/{geproxy,netboot}.nix` by path; netboot reads `teammachine.geproxy.*`, so keep both imports.
 
 ## Traps
-- `teammachine-iso` is a fork: no `disko.nix`, and `disabledModules = [ ../../modules/users.nix ]` with users re-declared inline using a literal `hashedPassword`. Never copy that into a real host; they use the sops `hashed-password`.
+- `teammachine-iso` is a fork: no `disko.nix`, and `disabledModules = [ ../../modules/users.nix ]` with users re-declared inline using a literal `hashedPassword`. Never copy that into a real host; they use sops: `hashed-password` for `team`, `admin-hashed-password` for the admin.
 - The ISO imports nine `modules/teammachine/*.nix` files by path, not `modules/teammachine/default.nix`: new teammachine files do not reach it and renames break it.

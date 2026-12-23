@@ -1,7 +1,8 @@
 { pkgs, config, admin_user, ... }:
 {
 
-  sops.secrets.hashed-password.neededForUsers = true;
+  # Separate from the team's password.
+  sops.secrets.admin-hashed-password.neededForUsers = true;
 
   security.sudo.wheelNeedsPassword = false;
   users = {
@@ -14,7 +15,7 @@
           "wheel"
           "docker"
         ];
-        hashedPasswordFile = config.sops.secrets.hashed-password.path;
+        hashedPasswordFile = config.sops.secrets.admin-hashed-password.path;
         openssh.authorizedKeys.keyFiles = [ ../authorized_keys ];
         shell = pkgs.zsh;
       };
