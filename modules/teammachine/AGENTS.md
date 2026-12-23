@@ -18,6 +18,7 @@ Applies to `modules/teammachine/`: the contestant laptop role. Single files are 
 - Keep the lockdown: `iwlwifi`/`btusb` blacklist and NetworkManager polkit deny (`networking.nix`), disabled sleep/suspend/hibernate targets (`desktop.nix`), `teammachine.usbguard.enable` (`usbguard.nix`, on in `hosts/teammachine/configuration.nix`), and `lockdown.nix` (polkit deny of login1 power actions and udisks2 for non-root, ignored power key, no automount, no log-out).
 
 ## Traps
+- Do not limit `nix.settings.allowed-users` to root and `wheel`: home-manager sets up `team` through the nix daemon, so `home-manager-team.service` fails (tested in a VM). `team` having the daemon is accepted: the laptop firewall only lets traffic reach geproxy.
 - `lockdown.nix` and `networking.nix` are deliberately not imported by `teammachine-iso`: the public ISO keeps power-off, USB mounting and internet access.
 - `default.nix` reaches only the teammachine host. A new file there never reaches the ISO; add it to `hosts/teammachine-iso/configuration.nix` too if the ISO needs it.
 - The by-path files (the nine above, and `remote-desktop.nix` for `tests/teammachine-rdp.nix`) must not be renamed or start depending on a non-imported sibling (`boot`, `greeter`, `station`, `users`, `remote-desktop`). `netboot.nix` and `printer.nix` already need `geproxy.nix`.
