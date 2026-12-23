@@ -223,67 +223,286 @@ let
     excludeShellChecks = [ "SC2029" ];
     runtimeInputs = [
       ssh
+      backupSeats
+      backupStation
       pkgs.btrfs-progs
       pkgs.coreutils
+      pkgs.findutils
+      pkgs.gnugrep
+      pkgs.grpcurl
+      pkgs.jq
+      pkgs.util-linux
       pkgs.zstd
     ];
     text = ''
+      # Every argument ends up in a path or an ssh command: keep the patterns ASCII.
+      export LC_ALL=C
+      shopt -s nullglob
+
+      ${rpc}
+
       usage() {
         cat >&2 <<EOF
       usage: backups ip <ip>
-             backups team <team>
+             backups team <id>
              backups teams
-             backups restore <team>.<time> | <ip>/team.<time> <ip>
+             backups restore <ip>/team.<time> <ip>
+             backups move <id> <ip> [--backup <ip>/team.<time> | --fresh] [--login] [--by <name>]
+             backups rollback <id> <ip>/team.<time> [--backup-first] [--login] [--by <name>]
+             backups now <id>
+             backups assign <id> <ip> [--by <name>]
+             backups state
+             backups history
       EOF
         exit 1
       }
+      fail() {
+        echo "backups: $1" >&2
+        exit 1
+      }
 
-      shopt -s nullglob
-      case "''${1:-}" in
-      ip)
-        [ $# -eq 2 ] || usage
-        for backup in "${dir}/$2"/team.*; do
-          echo "$2/$(basename "$backup")"
-        done
-        ;;
-      team)
-        [ $# -eq 2 ] || usage
-        for link in "${dir}/by-team/$2".*; do
+      valid_ip() { [[ $1 =~ ^[0-9]+(\.[0-9]+){3}$ ]] || fail "not an ip: $1"; }
+      valid_name() { [[ $1 =~ ^[A-Za-z0-9_.-]+$ ]] || fail "not a team id or name: $1"; }
+      valid_backup() { [[ $1 =~ ^[0-9]+(\.[0-9]+){3}/team\.[0-9T_]+$ ]] || fail "not a backup: $1"; }
+
+      # The backups of a team as <ip>/team.<time>, oldest first.
+      team_backups() {
+        local link target
+        for link in "${dir}/by-team/$1".*; do
+          # Not the links of a team whose id merely starts with this one.
+          [[ ''${link#"${dir}/by-team/$1."} != *.* ]] || continue
           target=$(readlink "$link")
-          echo "$(basename "$link") -> ''${target#../}"
+          target=''${target#../}
+          if [ -d "${dir}/$target" ]; then echo "$target"; fi
         done
+      }
+
+      # Sets $team and $current (its seat, may be empty).
+      load_team() {
+        local seats
+        seats=$(backup-seats)
+        [ "$(jq .loom <<<"$seats")" = true ] || echo "backups: loom is not reachable, using the teams it last reported"
+        team=$(jq -r --arg id "$id" 'first(.teams[] | select(.id == $id) | .name) // empty' <<<"$seats")
+        [ -n "$team" ] || fail "no team $id"
+        current=$(jq -r --arg id "$id" 'first(.teams[] | select(.id == $id) | .ip) // empty' <<<"$seats")
+        other=$(jq -r --arg id "$id" --arg ip "$to" 'first(.teams[] | select(.ip == $ip and .id != $id) | .name) // empty' <<<"$seats")
+      }
+
+      lock() {
+        exec 8>"/run/lock/backups-$1.lock"
+        flock -w 600 8 || fail "$1 stays locked"
+      }
+
+      # Copies a backup to a station and restores it there. Not split with $(...):
+      # `set -e` is off inside a command substitution.
+      restore_to() {
+        local received
+        received="/btrfs/restore/$(basename "$1")"
+        lock "$2"
+        echo "backups: copying $1 to $2"
+        ssh -n "root@$2" "mkdir -p /btrfs/restore && if [ -e $received ]; then btrfs subvolume delete $received >/dev/null; fi"
+        btrfs send -q "${dir}/$1" | zstd | ssh "root@$2" "zstd -d | btrfs receive /btrfs/restore >/dev/null"
+        echo "backups: restoring /home/team on $2"
+        ssh -n "root@$2" team-restore "''${@:3}" "$received"
+      }
+
+      log_in() {
+        echo "backups: logging the team in on $1"
+        ssh -n "root@$1" team-restore --login || echo "backups: warning: log the team in on $1 by hand" >&2
+      }
+
+      # One history record per move, rollback or assign, however it ends.
+      record() {
+        trap - EXIT
+        jq -nc --arg time "$(date -Iseconds)" --arg by "$by" --arg action "$action" --arg team_id "$id" \
+          --arg team "$team" --arg from "$current" --arg to "$to" --arg backup "$backup" --arg result "$result" \
+          '$ARGS.named | map_values(if . == "" then null else . end)' >>${dir}/history.jsonl
+        chmod 0644 ${dir}/history.jsonl
+        case $result in
+        ok) exit 0 ;;
+        unassigned) exit 3 ;;
+        *) exit 1 ;;
+        esac
+      }
+
+      assign() {
+        rpc admin.v1.TeamService/SetIp "$(jq -nc --arg team "$id" --arg ip "$1" '{teamId: $team, ip: $ip}')" >/dev/null
+      }
+
+      state() {
+        local seats
+        seats=$(backup-seats)
+        jq -nc \
+          --slurpfile seats <(printf '%s' "$seats") \
+          --slurpfile history <(cat ${dir}/history.jsonl 2>/dev/null) \
+          --rawfile links <(find ${dir}/by-team -type l -printf '%f\t%l\n' 2>/dev/null) \
+          --arg now "$(date +%Y%m%dT%H%M)" \
+          '
+          def secs: .[0:13] | strptime("%Y%m%dT%H%M") | mktime;
+          ($links | split("\n") | map(select(. != "") | split("\t") | {key: (.[0] | sub("\\.[^.]*$"; "")), value: (.[1] | ltrimstr("../"))}) | sort_by(.value | split("team.")[1]) | from_entries) as $latest
+          | $seats[0]
+          | .teams |= map(. + (if $latest[.id] then {latest: $latest[.id], age: (($now | secs) - ($latest[.id] | split("team.")[1] | secs))} else {latest: null, age: null} end))
+          | (.teams | map(select(.ip) | .ip)) as $taken
+          | .stations |= map(. as $s | . + {leftover: (if ($taken | index($s.ip)) then null else ([$history[] | select(.result != "failed" and (.from == $s.ip or .to == $s.ip))] | last | if . != null and .from == $s.ip and .to != $s.ip then .team else null end) end)})
+          '
+      }
+
+      action="''${1:-}"
+      [ $# -gt 0 ] && shift
+
+      # Positional arguments, then flags.
+      case "$action" in
+      move | rollback | assign)
+        [ $# -ge 2 ] || usage
+        id=$1
+        valid_name "$id"
+        if [ "$action" = rollback ]; then
+          backup=$2 to=""
+          valid_backup "$backup"
+        else
+          backup="" to=$2
+          valid_ip "$to"
+        fi
+        shift 2
         ;;
-      teams)
+      now)
+        [ $# -ge 1 ] || usage
+        id=$1 to=""
+        valid_name "$id"
+        shift
+        ;;
+      ip | team)
         [ $# -eq 1 ] || usage
-        declare -A count latest
-        for link in ${dir}/by-team/*; do
-          name=$(basename "$link")
-          team=''${name%.*}
-          count[$team]=$((''${count[$team]:-0} + 1))
-          latest[$team]=$name
-        done
-        printf '%s\n' "''${!count[@]}" | sort | while read -r team; do
-          printf '%-32s %4d backups, latest %s\n' "$team" "''${count[$team]}" "''${latest[$team]}"
-        done
         ;;
       restore)
-        [ $# -eq 3 ] || usage
-        if [ -L "${dir}/by-team/$2" ]; then
-          source=$(readlink -f "${dir}/by-team/$2")
-        else
-          source="${dir}/$2"
-        fi
-        [ -d "$source" ] && [[ "$(basename "$source")" == team.* ]] || { echo "backups: no backup $2" >&2; exit 1; }
-        ip=$3
-        received="/btrfs/restore/$(basename "$source")"
-
-        ssh -n "root@$ip" team-restore --check
-        ssh -n "root@$ip" "mkdir -p /btrfs/restore && if [ -e $received ]; then btrfs subvolume delete $received; fi"
-        btrfs send "$source" | zstd | ssh "root@$ip" "zstd -d | btrfs receive /btrfs/restore"
-        ssh -n "root@$ip" team-restore "$received"
+        [ $# -eq 2 ] || usage
+        ;;
+      teams | state | history)
+        [ $# -eq 0 ] || usage
         ;;
       *)
         usage
+        ;;
+      esac
+
+      fresh="" login="" backup_first="" by=root
+      case "$action" in
+      move | rollback | assign | now)
+        while [ $# -gt 0 ]; do
+          case "$action $1" in
+          "move --backup")
+            [ $# -ge 2 ] || usage
+            backup=$2
+            valid_backup "$backup"
+            shift
+            ;;
+          "move --fresh") fresh=1 ;;
+          "move --login" | "rollback --login") login=1 ;;
+          "rollback --backup-first") backup_first=1 ;;
+          *" --by")
+            [ $# -ge 2 ] || usage
+            by=$2
+            valid_name "$by"
+            shift
+            ;;
+          *) usage ;;
+          esac
+          shift
+        done
+        ;;
+      esac
+
+      case "$action" in
+      ip)
+        valid_ip "$1"
+        for found in "${dir}/$1"/team.*; do
+          echo "$1/$(basename "$found")"
+        done
+        ;;
+      team)
+        valid_name "$1"
+        team_backups "$1"
+        ;;
+      teams)
+        state | jq -r '.teams[] | [.id, .name, .ip // "-", .latest // "-"] | @tsv'
+        ;;
+      state)
+        state
+        ;;
+      history)
+        { tail -n 100 ${dir}/history.jsonl 2>/dev/null || true; } | jq -sc reverse
+        ;;
+      restore)
+        valid_backup "$1"
+        valid_ip "$2"
+        [ -d "${dir}/$1" ] || fail "no backup $1"
+        ssh -n "root@$2" team-restore --check
+        restore_to "$1" "$2"
+        ;;
+      now)
+        load_team
+        [ -n "$current" ] || fail "$team has no seat"
+        backup-station "$current" || fail "no backup of $team, $current was skipped or failed"
+        echo "backups: backed up $team at $current"
+        ;;
+      move)
+        team="" current="" result=failed
+        [ -z "$backup" ] || [ -z "$fresh" ] || usage
+        trap record EXIT
+        load_team
+        [ "$to" != "$current" ] || fail "$team already sits at $to, use backups rollback"
+        [ -z "$other" ] || fail "$to belongs to $other"
+        ssh -n "root@$to" test -d /btrfs/team || fail "$to is not reachable"
+
+        if [ -n "$fresh" ]; then
+          no_fresh="no fresh backup of ''${current:-the old seat}, nothing was moved; use the latest backup instead"
+          [ -n "$current" ] || fail "$no_fresh"
+          echo "backups: logging out $current and backing it up"
+          ssh -n "root@$current" team-restore --logout || fail "$no_fresh"
+          backup-station "$current" || fail "$no_fresh"
+          found=("${dir}/$current"/team.*)
+          [ "''${#found[@]}" -gt 0 ] || fail "$no_fresh"
+          backup="$current/$(basename "''${found[-1]}")"
+        elif [ -n "$backup" ]; then
+          team_backups "$id" | grep -xF "$backup" >/dev/null || fail "$backup is not a backup of $team"
+        else
+          backup=$(team_backups "$id" | tail -n 1)
+          [ -n "$backup" ] || fail "there is no backup of $team"
+        fi
+
+        restore_to "$backup" "$to" --logout
+        if assign "$to"; then
+          result=ok
+          echo "backups: $team now sits at $to"
+        else
+          result=unassigned
+          echo "backups: the files are on $to, but the seat is not assigned: run backups assign $id $to" >&2
+        fi
+        [ -z "$login" ] || log_in "$to"
+        ;;
+      rollback)
+        team="" current="" result=failed
+        trap record EXIT
+        load_team
+        [ -n "$current" ] || fail "$team has no seat"
+        to=$current
+        team_backups "$id" | grep -xF "$backup" >/dev/null || fail "$backup is not a backup of $team"
+        if [ -n "$backup_first" ]; then
+          echo "backups: backing up $to first"
+          backup-station "$to" || fail "could not back up $to, nothing was changed"
+        fi
+        restore_to "$backup" "$to" --logout
+        result=ok
+        echo "backups: $team is back at $backup"
+        [ -z "$login" ] || log_in "$to"
+        ;;
+      assign)
+        team="" current="" result=failed
+        trap record EXIT
+        load_team
+        assign "$to" || fail "loom did not assign $to to $team"
+        result=ok
+        echo "backups: $team now sits at $to"
         ;;
       esac
     '';
@@ -317,6 +536,13 @@ in
       description = "Days one backup per day is kept after `keepAll`.";
     };
 
+    package = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      default = backups;
+      defaultText = lib.literalMD "the `backups` command";
+      description = "The `backups` command, for services that call it.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
