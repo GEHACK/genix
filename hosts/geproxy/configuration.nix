@@ -1,4 +1,5 @@
 {
+  config,
   geproxy_ip,
   contest_subnet,
   admin_ip,
@@ -143,11 +144,19 @@ in
     isoPublish.enable = true;
   };
 
+  sops.secrets."iotroam.geproxy-psk" = { };
+  sops.templates."wireless.conf" = {
+    content = "iotroam=${config.sops.placeholder."iotroam.geproxy-psk"}\n";
+    owner = "wpa_supplicant";
+    restartUnits = [ "wpa_supplicant.service" ];
+  };
+
   networking = {
     hostName = "geproxy";
     wireless = {
       enable = true;
-      networks."iotroam".psk = "gehackgehack";
+      secretsFile = config.sops.templates."wireless.conf".path;
+      networks."iotroam".pskRaw = "ext:iotroam";
     };
   };
 
