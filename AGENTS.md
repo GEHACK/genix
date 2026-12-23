@@ -23,10 +23,11 @@ There is no formatter, linter or devShell, and CI only publishes the `chroot/` i
 nix build .#<build attr from the table>
 nix build .#checks.x86_64-linux.geproxy-network
 nix build .#checks.x86_64-linux.teammachine-rdp
+nix build .#checks.x86_64-linux.backups
 nix build .#packages.x86_64-linux.teammachine-vm && ./result/bin/run-*-vm
 ```
 
-- Run `geproxy-network` after touching `modules/geproxy/network/`, and `teammachine-rdp` after touching `modules/teammachine/remote-desktop.nix`.
+- Run `geproxy-network` after touching `modules/geproxy/network/`, `teammachine-rdp` after touching `modules/teammachine/remote-desktop.nix`, and `backups` after touching `modules/geproxy/backups.nix` or `modules/teammachine/backup.nix`.
 - New files must be `git add`ed (or `git add -N`) before Nix sees them.
 - The VM is for behaviour a build cannot show; it forwards ssh to host port 2222 (`ssh -p 2222 root@localhost`).
 - Without an `x86_64-linux` builder (macOS), `nix build` cannot realise these. Evaluate instead, about 40 s per host:
