@@ -57,7 +57,7 @@ Acts as the contest network router. Runs on hardware with multiple NICs bridged 
 | `contest` | `br-contest` | `eno3–eno6` | 10.0.0.0/24 | switchable | — |
 
 - `eno1` (`geproxy.uplink.interface`) is the preferred uplink and `wlp6s0` (`geproxy.uplink.fallback`) takes over when the wired link drops: DHCP on both, the only interfaces NAT masquerades to
-- Each network (`geproxy.networks.<name>`) gets its own bridge and a `dnsmasq-<name>` unit running as user `dnsmasq-<name>`. DHCP leases are infinite and stored in `/var/lib/dnsmasq-<name>/`
+- Each network (`geproxy.networks.<name>`) gets its own bridge and a `dnsmasq-<name>` unit running as user `dnsmasq-<name>`. DHCP leases last 30 days (fixed reservations forever) and are stored in `/var/lib/dnsmasq-<name>/`
 - A network only answers DNS on its own geproxy address, so contest clients cannot use the admin resolver
 - `internet = "switchable"` routes both forwarding and that network's upstream DNS through chain `<name>_inet`. `enable-internet [network]` / `disable-internet [network]` toggle it, defaulting to `geproxy.internetToggle.default` (the first switchable network). Any `nixos-rebuild switch` reloads the ruleset and disables it again
 - `allow` lists the entries of `geproxy.ports` reachable on geproxy (`ssh`, `ntp`, `printing`, `imaged`); service modules register their ports there

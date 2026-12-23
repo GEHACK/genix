@@ -101,7 +101,7 @@ let
               "10.0.0.50"
               "10.0.0.250"
             ];
-            description = "First and last address handed out, both leased forever.";
+            description = "First and last address handed out, leased for 30 days.";
           };
 
           reservations = mkOption {
