@@ -420,6 +420,23 @@ pkgs.testers.runNixOSTest {
         geproxy.succeed(f"backups move 1 {ip2} --fresh")
         assert marker(seat2) == "five"
 
+      with subtest("a team or machine another command works on is refused"):
+        for held, command in [
+          (ip1, f"move 1 {ip1}"),
+          (ip2, f"move 1 {ip1}"),
+          (ip2, "now 1"),
+          ("team-1", "now 1"),
+        ]:
+          lock = f"/run/lock/backups-job-{held}.lock"
+          geproxy.succeed(f"systemd-run --collect --unit=other-command --setenv=PATH=/run/current-system/sw/bin flock {lock} sleep infinity")
+          geproxy.wait_until_fails(f"flock -n {lock} true", timeout=30)
+          output = geproxy.fail(f"backups {command} 2>&1")
+          assert "is busy with another command" in output, output
+          geproxy.succeed("systemctl stop other-command.service")
+        assert marker(seat2) == "five"
+        assert team_ip("1") == ip2
+        geproxy.succeed("backups now 1")
+
       with subtest("arguments that are not what they should be"):
         geproxy.succeed(f"backups assign 2 {ip1}")
         geproxy.succeed("backups now 2")
