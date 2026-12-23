@@ -103,6 +103,7 @@ in
           tunnel = 443;
         };
         balloons.expose.admin = [ 443 ];
+        stoelendans.expose.admin = [ 443 ];
         cds = {
           expose = everywhere // {
             contest = [
@@ -134,6 +135,7 @@ in
     cuproxy.enable = true;
     imaged.enable = true;
     balloons.enable = true;
+    stoelendans.enable = true;
     devdocs.enable = true;
     cds.enable = true;
     cache.enable = true;

@@ -32,6 +32,7 @@ in
     ./monitoring.nix
     ./network
     ./ntp.nix
+    ./stoelendans.nix
     ./tunnel.nix
   ];
 
