@@ -612,11 +612,11 @@
         "rust-overlay": "rust-overlay_3"
       },
       "locked": {
-        "lastModified": 1798042132,
-        "narHash": "sha256-ebes601ilGvdSkr4PK+iTnMenjKsJFxiEUSnMxLfVHw=",
+        "lastModified": 1798043019,
+        "narHash": "sha256-NIBeax95LFO24IwC+5V6UoSV42AiJ1WEUNm5xNjyVyw=",
         "owner": "BHenkemans",
         "repo": "stoelendans",
-        "rev": "02bfe27fc7ece3de6993dc3b562a511b880eb4a4",
+        "rev": "15f7901a682c4d746393820f0801b742334d0810",
         "type": "github"
       },
       "original": {

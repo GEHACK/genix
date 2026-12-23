@@ -61,7 +61,7 @@ let
   # one of the `from` seats, but their files are at `to`.
   pending = ''
     def pending:
-      [.[] | select(.result != "failed" and .action != "rollback")]
+      [.[] | select(.result != "failed" and .action != "rollback" and .action != "now")]
       | group_by(.team_id)
       | map(reduce .[] as $r (null;
           if $r.result == "unassigned"
@@ -261,6 +261,7 @@ let
              backups assign <id> <ip> [--by <name>]
              backups state
              backups history
+             backups log <name from the history>
       EOF
         exit 1
       }
@@ -319,11 +320,22 @@ let
         ssh -n "root@$1" team-restore --login || echo "backups: warning: log the team in on $1 by hand" >&2
       }
 
-      # One history record per move, rollback or assign, however it ends.
+      # From here on the output is also kept in a log, and however the command
+      # ends it gets a line in the history.
+      keep_log() {
+        log="$(date +%Y%m%dT%H%M%S)-$action-$$.log"
+        umask 022
+        mkdir -p ${dir}/logs
+        # -p: if whoever ran this leaves, the work and the log still go on.
+        exec > >(tee -p "${dir}/logs/$log") 2>&1
+        trap record EXIT
+      }
+
       record() {
         trap - EXIT
         jq -nc --arg time "$(date -Iseconds)" --arg by "$by" --arg action "$action" --arg team_id "$id" \
           --arg team "$team" --arg from "$current" --arg to "$to" --arg backup "$backup" --arg result "$result" \
+          --arg log "$log" \
           '$ARGS.named | map_values(if . == "" then null else . end)' >>${dir}/history.jsonl
         chmod 0644 ${dir}/history.jsonl
         case $result in
@@ -351,7 +363,7 @@ let
           | $seats[0]
           | .teams |= map(. + (if $latest[.id] then {latest: $latest[.id], age: (($now | secs) - ($latest[.id] | split("team.")[1] | secs))} else {latest: null, age: null} end))
           | (.teams | map(select(.ip) | .ip)) as $taken
-          | .stations |= map(. as $s | . + {leftover: (if ($taken | index($s.ip)) then null else ([$history[] | select(.result != "failed" and (.from == $s.ip or .to == $s.ip))] | last | if . != null and .from == $s.ip and .to != $s.ip then .team else null end) end)})
+          | .stations |= map(. as $s | . + {leftover: (if ($taken | index($s.ip)) then null else ([$history[] | select(.result != "failed" and .action != "now" and (.from == $s.ip or .to == $s.ip))] | last | if . != null and .from == $s.ip and .to != $s.ip then .team else null end) end)})
           '
       }
 
@@ -375,11 +387,11 @@ let
         ;;
       now)
         [ $# -ge 1 ] || usage
-        id=$1 to=""
+        id=$1 backup="" to=""
         valid_name "$id"
         shift
         ;;
-      ip | team)
+      ip | team | log)
         [ $# -eq 1 ] || usage
         ;;
       restore)
@@ -440,6 +452,10 @@ let
       history)
         { tail -n 100 ${dir}/history.jsonl 2>/dev/null || true; } | jq -sc reverse
         ;;
+      log)
+        [[ $1 =~ ^[0-9]{8}T[0-9]{6}-[a-z]+-[0-9]+\.log$ ]] || fail "not a log: $1"
+        cat "${dir}/logs/$1"
+        ;;
       restore)
         valid_backup "$1"
         valid_ip "$2"
@@ -448,15 +464,20 @@ let
         restore_to "$1" "$2"
         ;;
       now)
+        team="" current="" result=failed
+        keep_log
         load_team
         [ -n "$current" ] || fail "$team has no seat"
+        to=$current
         backup-station "$current" || fail "no backup of $team, $current was skipped or failed"
+        backup=$(team_backups "$id" | tail -n 1)
+        result=ok
         echo "backups: backed up $team at $current"
         ;;
       move)
         team="" current="" result=failed
         [ -z "$backup" ] || [ -z "$fresh" ] || usage
-        trap record EXIT
+        keep_log
         load_team
         [ "$to" != "$current" ] || fail "$team already sits at $to, use backups rollback"
         [ -z "$other" ] || fail "$to belongs to $other"
@@ -490,7 +511,7 @@ let
         ;;
       rollback)
         team="" current="" result=failed
-        trap record EXIT
+        keep_log
         load_team
         [ -n "$current" ] || fail "$team has no seat"
         to=$current
@@ -506,7 +527,7 @@ let
         ;;
       assign)
         team="" current="" result=failed
-        trap record EXIT
+        keep_log
         load_team
         assign "$to" || fail "loom did not assign $to to $team"
         result=ok
