@@ -41,6 +41,7 @@
     loom.url = "github:LuukBlankenstijn/loom";
     cuproxy.url = "github:GEHACK/cuproxy";
     balloons.url = "github:GEHACK/balloons/main";
+    stoelendans.url = "github:BHenkemans/stoelendans";
     imaged.url = "github:LuukBlankenstijn/imaged";
     tunnelrs.url = "github:LuukBlankenstijn/tunnelrs";
 
@@ -168,6 +169,7 @@
           {
             _module.args = {
               balloons-pkg = inputs.balloons.packages.x86_64-linux.default;
+              stoelendans-pkg = inputs.stoelendans.packages.x86_64-linux.default;
               imaged-pkgs = imaged.packages.x86_64-linux;
               loom-src = loom;
             };
