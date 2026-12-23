@@ -8,7 +8,7 @@ let
 
   # Stands in for a system closure and notes what it was asked to do.
   system =
-    name:
+    name: extra:
     pkgs.writeTextFile {
       name = "nixos-system-${name}";
       destination = "/bin/switch-to-configuration";
@@ -16,10 +16,12 @@ let
       text = ''
         #!${pkgs.runtimeShell}
         echo "${name} $1" >> /root/switched
+        ${extra}
       '';
     };
-  old = system "old";
-  new = system "new";
+  old = system "old" "";
+  new = system "new" "";
+  slow = system "slow" "sleep 600";
 in
 pkgs.testers.runNixOSTest {
   name = "fanout";
@@ -46,6 +48,7 @@ pkgs.testers.runNixOSTest {
       virtualisation.additionalPaths = [
         old
         new
+        slow
       ];
     };
 
@@ -71,9 +74,9 @@ pkgs.testers.runNixOSTest {
         f"--unit=nixos-rebuild-switch-to-configuration {system}/bin/switch-to-configuration {action}"
       )
 
-    def relay(command):
+    def relay(command, run="runuser -u deploy --"):
       return (
-        f"runuser -u deploy -- env HOME=/var/lib/fanout PATH=/run/current-system/sw/bin "
+        f"{run} env HOME=/var/lib/fanout PATH=/run/current-system/sw/bin "
         f"SSH_ORIGINAL_COMMAND={shlex.quote(command)} fanout-dispatch"
       )
 
@@ -100,5 +103,15 @@ pkgs.testers.runNixOSTest {
     with subtest("a command without an action is refused"):
       geproxy.fail(relay("${new}/bin/switch-to-configuration"))
       assert switched()[-1] == "new test", switched()
+
+    with subtest("a laptop that freezes halfway does not hold the deploy"):
+      geproxy.succeed(relay(activate("${slow}", "test"), "systemd-run --unit=frozen --uid=deploy"))
+      laptop.wait_until_succeeds("grep -q slow /root/switched")
+      laptop.send_monitor_command("stop")
+      # Cleanup waits for ever on a VM that is still stopped, also after a failure.
+      try:
+        geproxy.wait_until_succeeds("systemctl is-failed frozen.service", timeout=90)
+      finally:
+        laptop.send_monitor_command("cont")
   '';
 }

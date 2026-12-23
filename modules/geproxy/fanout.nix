@@ -8,7 +8,14 @@
 let
   cfg = config.services.buildFanout;
 
+  # ServerAlive: a laptop that freezes halfway would otherwise hold the deploy for hours.
   sshOpts = cfg.sshOpts ++ [
+    "-o"
+    "ConnectTimeout=5"
+    "-o"
+    "ServerAliveInterval=10"
+    "-o"
+    "ServerAliveCountMax=3"
     "-i"
     cfg.sshKeyFile
   ];
