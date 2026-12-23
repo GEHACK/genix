@@ -75,6 +75,12 @@ backups move <team id> <ip>        # restore the latest backup there and reassig
 backups rollback <team id> <ip>/team.<time>
 ```
 
+Backups and history are kept per team number. Before a contest whose teams may reuse numbers, clear them on geproxy, or a new team is offered the files of an old one:
+
+```bash
+rm -r /srv/backups/{by-team,history.jsonl,loom.json}
+```
+
 **imaged** runs as native NixOS services (`imaged-server` + `imaged-tftp`) for disk imaging and deployment of teammachines over the contest network. PXE clients use `http://10.0.0.1:8080/boot/boot.ipxe` directly.
 
 **cuproxy** — CUPS print proxy that forwards print jobs from the contest network to the physical printer at `10.0.0.10:631`.
