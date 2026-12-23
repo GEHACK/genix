@@ -23,14 +23,22 @@ let
       80
       443
       631
-      5000
-      imaged_port
     ];
     udp = [
       53
       123
     ];
+    # The deploy cache and imaged: only root and wheel users on the laptop connect to these.
+    wheelTcp = [
+      5000
+      imaged_port
+    ];
   };
+
+  # By name: nftables only sees a process's primary group, and wheel is an extra one.
+  wheel = lib.attrNames (
+    lib.filterAttrs (_: user: lib.elem "wheel" user.extraGroups) config.users.users
+  );
 
   fromTrusted = [
     22
@@ -59,6 +67,10 @@ in
     nftables = {
       enable = true;
       checkRuleset = true;
+      # The build sandbox has no wheel users to look up.
+      preCheckRuleset = ''
+        sed -i 's/meta skuid {[^}]*}/meta skuid root/' ruleset.conf
+      '';
       ruleset = ''
         flush ruleset
         table inet filter {
@@ -91,6 +103,7 @@ in
                 udp sport 68 udp dport 67 accept comment "dhcp"
                 ip daddr 224.0.0.251 udp dport 5353 accept comment "mdns"
                 ip daddr ${geproxy} tcp dport ${set toGeproxy.tcp} accept
+                ip daddr ${geproxy} tcp dport ${set toGeproxy.wheelTcp} meta skuid ${set ([ "root" ] ++ wheel)} accept
                 ip daddr ${geproxy} udp dport ${set toGeproxy.udp} accept
             }
         }
