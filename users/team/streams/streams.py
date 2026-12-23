@@ -127,13 +127,13 @@ def on_new_sample(queues, sink):
 
         # Wake all HTTP clients from the GStreamer thread.
         for queue in set(queues):
-            def put_nowait_drop(data):
+            def put_nowait_drop(queue, data):
                 try:
                     queue.put_nowait(data)
                 except (QueueShutDown, QueueFull):
                     # Silently drop packets for full queue, MPEG-TS is resilient
                     pass
-            loop.call_soon_threadsafe(put_nowait_drop, data)
+            loop.call_soon_threadsafe(put_nowait_drop, queue, data)
 
     return Gst.FlowReturn.OK
 
