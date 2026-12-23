@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, config, admin_user, ... }:
 {
 
   sops.secrets.hashed-password.neededForUsers = true;
@@ -8,7 +8,7 @@
     mutableUsers = false;
     users = {
       root.openssh.authorizedKeys.keyFiles = [ ../authorized_keys ];
-      gehack = {
+      ${admin_user} = {
         isNormalUser = true;
         extraGroups = [
           "wheel"

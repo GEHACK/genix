@@ -3,6 +3,7 @@
   contest_subnet,
   admin_ip,
   admin_subnet,
+  admin_user,
   ...
 }:
 let
@@ -150,7 +151,7 @@ in
     };
   };
 
-  home-manager.users.gehack.teammachine.neovim.enable = true;
+  home-manager.users.${admin_user}.teammachine.neovim.enable = true;
 
   hardware.enableRedistributableFirmware = true;
 

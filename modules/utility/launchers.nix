@@ -3,6 +3,7 @@
   lib,
   pkgs,
   cds_port,
+  admin_user,
   ...
 }:
 let
@@ -135,12 +136,12 @@ in
 
   config = {
     sops.secrets = {
-      "cds.presentation-client.username".owner = "gehack";
-      "cds.presentation-client.password".owner = "gehack";
-      "cds.presadmin.password".owner = "gehack";
-      "cds.admin.password".owner = "gehack";
+      "cds.presentation-client.username".owner = admin_user;
+      "cds.presentation-client.password".owner = admin_user;
+      "cds.presadmin.password".owner = admin_user;
+      "cds.admin.password".owner = admin_user;
       "cds.analyst.password" = {
-        owner = "gehack";
+        owner = admin_user;
         group = "coachview";
         mode = "0440";
       };
@@ -148,12 +149,12 @@ in
 
     users.groups.coachview = { };
 
-    # Admin tools are installed for gehack only, so the guest account neither
+    # Admin tools are installed for the admin user only, so the guest account neither
     # sees nor can start them. On PATH as `scoreboard`, `presadmin`, `resolver`
     # and `balloons`.
     users.users = lib.mkMerge [
       {
-        gehack.packages = [
+        ${admin_user}.packages = [
           scoreboard
           presadmin
           resolver
@@ -173,7 +174,7 @@ in
     ];
 
     # GNOME has no desktop icons, so the launchers are pinned to the dash. The
-    # system default is what the guest gets; gehack overrides it.
+    # system default is what the guest gets; the admin user overrides it.
     programs.dconf.profiles.user.databases = [
       {
         settings."org/gnome/shell".favorite-apps = [
@@ -183,7 +184,7 @@ in
       }
     ];
 
-    home-manager.users.gehack.dconf.settings."org/gnome/shell".favorite-apps = [
+    home-manager.users.${admin_user}.dconf.settings."org/gnome/shell".favorite-apps = [
       "gehack-presentation.desktop"
       "gehack-presadmin.desktop"
       "gehack-resolver.desktop"

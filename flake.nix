@@ -78,6 +78,8 @@
       imaged_port = 8080;
       cds_port = 8443;
       contest_id = "prelims";
+      # Renaming makes a new account; the old home folder stays behind. Prefer lowercase, and never a name another user has (team, guest, deploy, ...).
+      admin_user = "gehack";
       specialArgs = {
         inherit
           dj_url
@@ -90,6 +92,7 @@
           imaged_port
           cds_port
           contest_id
+          admin_user
           ;
       };
 
@@ -139,7 +142,7 @@
         loom.nixosModules.loom-greeter
         (mkHomeManager {
           users = {
-            gehack = import ./users/gehack;
+            ${admin_user} = import ./users/gehack;
             team = import ./users/team;
           };
           sharedModules = [
@@ -157,7 +160,7 @@
         tunnelrs.nixosModules.default
         (mkHomeManager {
           users = {
-            gehack = import ./users/gehack;
+            ${admin_user} = import ./users/gehack;
           };
           sharedModules = [
             nixvim.homeModules.nixvim
@@ -182,7 +185,7 @@
       utilityModules = commonModules ++ [
         (mkHomeManager {
           users = {
-            gehack = import ./users/gehack;
+            ${admin_user} = import ./users/gehack;
           };
           sharedModules = [
             nixvim.homeModules.nixvim
