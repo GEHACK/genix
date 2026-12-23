@@ -18,6 +18,5 @@ Applies to `users/`: home-manager modules wired by `mkHomeManager` in `flake.nix
 ## Traps
 - `users/team/gnome.nix` turns off idle blank, lock, dim and sleep for `team`: teams do not know the account password, so a locked session locks them out (and blacks out the desktop stream). Do not remove these keys.
 - `modules/teammachine/networking.nix` reads `home-manager.users.team.teammachine.streams.{enable,port}` (declared in `users/team/streams.nix`) via `lib.attrByPath … null`; renaming the option silently closes the streams port with no eval error.
-- `chroot/Containerfile` copies `users/team/languages.nix` by path; renaming it breaks the CI image build on the next push to `main`.
 - `pkgs.netbeans.override { jdk21 = …; }` uses nixpkgs' parameter name; the JDK passed is the contest JDK 25. Do not "fix" the name.
 - Keep `-std=gnu++23` in `C_Cpp.default.compilerArgs` (`users/team/vscode.nix`): cpptools copies those args into the generated "C/C++: g++ build active file" debug task, which otherwise compiles as gnu++17.
