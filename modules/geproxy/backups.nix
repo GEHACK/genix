@@ -145,7 +145,8 @@ let
     name = "backup-station";
     runtimeInputs = [
       ssh
-      pkgs.btrbk
+      # nixpkgs' btrbk puts its own openssh first on PATH, which has no key.
+      (pkgs.btrbk.override { openssh = ssh; })
       pkgs.btrfs-progs
       pkgs.coreutils
       pkgs.curl
@@ -190,7 +191,14 @@ let
 
       [ -n "$team" ] || exit 0
       if [[ $team =~ ^[A-Za-z0-9_.-]+$ ]]; then
-        ln -sfn "../$ip/$latest" "${dir}/by-team/$team.''${latest#team.}"
+        stamp=''${latest#team.}
+        link="${dir}/by-team/$team.$stamp"
+        n=1
+        # Right after a move, both seats of a team can have a backup of the same minute.
+        while [ -L "$link" ] && [ "$(readlink "$link")" != "../$ip/$latest" ]; do
+          link="${dir}/by-team/$team.''${stamp}_$((n++))"
+        done
+        ln -sfn "../$ip/$latest" "$link"
       else
         echo "backup-station: no link for $ip, unexpected team id $team" >&2
       fi
@@ -339,7 +347,7 @@ let
           --arg now "$(date +%Y%m%dT%H%M)" \
           '
           def secs: .[0:13] | strptime("%Y%m%dT%H%M") | mktime;
-          ($links | split("\n") | map(select(. != "") | split("\t") | {key: (.[0] | sub("\\.[^.]*$"; "")), value: (.[1] | ltrimstr("../"))}) | sort_by(.value | split("team.")[1]) | from_entries) as $latest
+          ($links | split("\n") | map(select(. != "") | split("\t")) | sort_by(.[0]) | map({key: (.[0] | sub("\\.[^.]*$"; "")), value: (.[1] | ltrimstr("../"))}) | from_entries) as $latest
           | $seats[0]
           | .teams |= map(. + (if $latest[.id] then {latest: $latest[.id], age: (($now | secs) - ($latest[.id] | split("team.")[1] | secs))} else {latest: null, age: null} end))
           | (.teams | map(select(.ip) | .ip)) as $taken
