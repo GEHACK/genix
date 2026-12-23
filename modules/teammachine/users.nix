@@ -6,6 +6,8 @@
     openssh.authorizedKeys.keyFiles = [ ../../authorized_keys ];
   };
 
+  sops.secrets.hashed-password.neededForUsers = true;
+
   sops.secrets.clion-license-key = {
     owner = "team";
     mode = "0400";
