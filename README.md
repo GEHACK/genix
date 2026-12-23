@@ -217,7 +217,7 @@ modules/                         # Shared modules (nix, sops, ssh, users)
 users/<user>/                    # Home-manager configurations per user
 scripts/                         # Deployment helper scripts
 assets/                          # Shared assets (wallpaper, boot logo)
-secrets.yaml                     # sops-encrypted secrets
+secrets*.yaml                    # sops-encrypted secrets
 ```
 
 ### Adding a new module
@@ -233,13 +233,13 @@ secrets.yaml                     # sops-encrypted secrets
 
 ### Secrets
 
-Secrets are managed with [sops-nix](https://github.com/Mic92/sops-nix) using age encryption. Key holders are listed in `.sops.yaml`; encrypted values live in `secrets.yaml`. Each deployed host reads its age key from `/etc/sops/hostkey`.
+Secrets are managed with [sops-nix](https://github.com/Mic92/sops-nix) using age encryption. Key holders are listed in `.sops.yaml`; encrypted values live in `secrets.yaml`, except for team machines and judgehosts, which have their own file and age key: `secrets-teammachine.yaml` and `secrets-judgehost.yaml`. Each deployed host reads its age key from `/etc/sops/hostkey`.
 
 To add a secret:
-1. Edit with `sops secrets.yaml` and add the key.
+1. Edit with `sops <file>` and add the key to the file of every host that uses it.
 2. Reference it in a module via `config.sops.secrets.<name>.path`.
 
-To add a new team member's key, add their age public key to `.sops.yaml` and re-encrypt with `sops updatekeys secrets.yaml`.
+To add a new team member's key, add their age public key to `.sops.yaml` and re-encrypt with `sops updatekeys <file>` for each of the three files.
 
 ### SSH authorized keys
 

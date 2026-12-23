@@ -1,7 +1,7 @@
-_: {
+{ lib, ... }: {
   sops = {
     age.keyFile = "/etc/sops/hostkey";
-    defaultSopsFile = ../secrets.yaml;
+    defaultSopsFile = lib.mkDefault ../secrets.yaml;
     defaultSopsFormat = "yaml";
   };
 }

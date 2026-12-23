@@ -5,6 +5,9 @@
     ../../modules/teammachine
   ];
 
+  # Only what a laptop needs.
+  sops.defaultSopsFile = ../../secrets-teammachine.yaml;
+
   teammachine = {
     users.team = {
       languages = {

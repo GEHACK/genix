@@ -7,6 +7,8 @@ _: {
     ../../modules/teammachine/netboot.nix
   ];
 
+  sops.defaultSopsFile = ../../secrets-judgehost.yaml;
+
   judgehost.cores = [ 2 ];
 
   services.loomd.label = "judgehost";

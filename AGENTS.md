@@ -41,7 +41,7 @@ nix build .#packages.x86_64-linux.teammachine-vm && ./result/bin/run-*-vm
 - **Feature modules are opt-in**: `options.<role>.<feature>.enable = lib.mkEnableOption "…";` with `config = lib.mkIf cfg.enable { … };`, switched on in the host file. Host files hold hardware facts and toggles, no logic.
 - **Contest facts are `specialArgs` in `flake.nix`, not options**: `dj_url`, `docs_url`, `loom_url`, `geproxy_ip`, `contest_subnet`, `admin_ip`, `admin_subnet`, `imaged_port`, `cds_port`, `contest_id`, `admin_user`. Changing `contest_id` rebuilds geproxy and cds. Changing `admin_user` renames the admin account on every host except the ISO; old home folders stay behind. `cds_port` only sets geproxy's default CDS upstream (`geproxy.cds.url` in `modules/geproxy/cds.nix`); utility uses `https://cds.gehack.nl` on 443, and the CDS itself hardcodes 8443 in `modules/cds/cds.nix`.
 - **Firewall is nftables only; never write iptables rules.** teammachine and geproxy set `networking.firewall.enable = false`, so `networking.firewall.*` options do nothing there. judgehost, cds, utility and the ISO run the stock NixOS firewall.
-- **Secrets only through sops**: declare `sops.secrets.<name>` in the module that uses it and pass `config.sops.secrets.<name>.path`. Combine several values with `sops.templates` and `config.sops.placeholder`. Never put a secret in Nix as plaintext, and never decrypt or print `secrets.yaml`.
+- **Secrets only through sops**: declare `sops.secrets.<name>` in the module that uses it and pass `config.sops.secrets.<name>.path`. Combine several values with `sops.templates` and `config.sops.placeholder`. Never put a secret in Nix as plaintext, and never decrypt or print `secrets*.yaml`.
 - **Contest languages only via `pkgs.contestToolchain`** (`modules/teammachine/languages.nix`). The judgehost builds its judging chroot from the teammachine's evaluated toolchain, so a plain `pkgs.<compiler>` silently differs from what the judge runs. Its compilers come from the `nixpkgs-toolchain` input, pinned to one nixpkgs commit so `nix flake update` never moves them; change a contest version by repinning that input or `teammachine.languages.kotlin.pin`.
 - **`users/` holds home-manager modules only.** System users live in `modules/users.nix` and `modules/<role>/users.nix`.
 - **`flake.nix` must stay a plain attrset with a literal `nixConfig`**: `modules/geproxy/build-host.nix` reads it with `import ../../flake.nix`.
@@ -57,7 +57,7 @@ nix build .#packages.x86_64-linux.teammachine-vm && ./result/bin/run-*-vm
 - `scripts/format.sh`: it wipes disks with `disko --mode destroy,format,mount`. It is not a code formatter.
 - `scripts/nixos-anywhere.sh`, `nixos-anywhere` and `disko`.
 - `nix flake update`, or any other change to `flake.lock`.
-- Editing `secrets.yaml` (only `sops secrets.yaml` keeps its MAC valid), `.sops.yaml` or `fanout_pubkey`.
+- Editing `secrets*.yaml` (only `sops <file>` keeps its MAC valid), `.sops.yaml` or `fanout_pubkey`.
 - Editing `authorized_keys` or running `scripts/update_keys.sh`: the file is generated from GitHub, and the script stages it in git.
 - ssh or any other action against a contest machine, and pushing to `main` (CI then publishes an image, and a push touching the site under `docs/` mails the contest director).
 
