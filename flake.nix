@@ -348,6 +348,9 @@
           sopsModule = sops-nix.nixosModules.sops;
           inherit (nixpkgs) lib;
         };
+        fanout = import ./tests/fanout.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        };
         backups = import ./tests/backups.nix {
           pkgs = nixpkgs.legacyPackages.x86_64-linux;
           sopsModule = sops-nix.nixosModules.sops;
