@@ -289,6 +289,10 @@ pkgs.testers.runNixOSTest {
         return next(t["ip"] for t in state()["teams"] if t["id"] == team)
 
 
+      def unassigned():
+        return [t["id"] for t in state()["teams"] if t["unassigned"]]
+
+
       def history():
         return json.loads(geproxy.succeed("backups history"))[0]
 
@@ -380,8 +384,12 @@ pkgs.testers.runNixOSTest {
         assert seat2.succeed(f"su admin -c 'cat {replaced}/marker'").strip() == "two"
         seat2.fail(f"su team -c 'cat {replaced}/marker'")
         seat2.fail("su team -c 'ls /btrfs'")
-        geproxy.succeed(f"backups rollback 1 {listed('1')[-1]}")
-        assert marker(seat2) == "two"
+        # A subvolume the team made itself does not get in the way.
+        seat2.succeed("su team -c 'btrfs subvolume create /home/team/nested'")
+        for _ in range(2):
+          geproxy.succeed(f"backups rollback 1 {listed('1')[-1]}")
+          assert marker(seat2) == "two"
+        assert len(seat2.succeed("ls -d /btrfs/team.replaced-*").split()) == 1
 
       with subtest("moving while loom is down"):
         write_marker(seat2, "three")
@@ -394,10 +402,12 @@ pkgs.testers.runNixOSTest {
         assert status == 3, output
         assert marker(seat1) == "three"
         assert team_ip("1") == ip1
+        assert unassigned() == ["1"], state()
         # A backup in between does not forget that the seat still has to be assigned.
         geproxy.succeed("backups now 1")
         assert team_ip("1") == ip1
         assert history()["action"] == "now" and history()["backup"] == listed("1")[-1], history()
+        assert unassigned() == ["1"], state()
         # The team is not on the old seat any more, whatever loom last said.
         write_marker(seat1, "four")
         geproxy.succeed("systemctl start backup-pull.service")
@@ -407,6 +417,15 @@ pkgs.testers.runNixOSTest {
         geproxy.wait_for_open_port(3010)
         geproxy.succeed(f"backups assign 1 {ip1}")
         assert domjudge_ip("1") == ip1
+        assert unassigned() == [], state()
+
+      with subtest("a cut off line in the history"):
+        lines = int(geproxy.succeed("wc -l < /srv/backups/history.jsonl"))
+        geproxy.succeed("printf '{\"time\":\"2026' >> /srv/backups/history.jsonl")
+        geproxy.succeed("systemctl start backup-pull.service")
+        geproxy.succeed("backups now 1")
+        assert history()["action"] == "now" and team_ip("1") == ip1, history()
+        assert len(json.loads(geproxy.succeed("backups history"))) == lines + 1
 
       with subtest("a seat that still holds the files of a team that left"):
         stations = {s["ip"]: s for s in state()["stations"]}
@@ -458,5 +477,19 @@ pkgs.testers.runNixOSTest {
         geproxy.fail("backups now '../1'")
         geproxy.fail("backups log ../history.jsonl")
         assert marker(seat2) == "five"
+
+      # Last: it leaves the seat halfway a restore.
+      with subtest("a machine that freezes halfway does not hold a command for hours"):
+        seat2.succeed("team-restore --login")
+        geproxy.succeed(
+          "systemd-run --unit=frozen --setenv=PATH=/run/current-system/sw/bin "
+          f"$(which backups) rollback 1 {listed('1')[-1]}"
+        )
+        # The stubborn session makes this step take ten seconds.
+        geproxy.wait_until_succeeds("journalctl -u frozen | grep -q 'restoring /home/team'", timeout=30)
+        seat2.send_monitor_command("stop")
+        geproxy.wait_until_succeeds("systemctl is-failed frozen.service", timeout=90)
+        assert history()["result"] == "failed", history()
+        seat2.send_monitor_command("cont")
     '';
 }

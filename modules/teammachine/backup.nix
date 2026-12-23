@@ -104,7 +104,9 @@ let
       # Admins can get the old files back; an ACL, as they are the team's own.
       setfacl -R -m g:wheel:rX "$replaced" \
         || echo "team-restore: admins need sudo to read $replaced" >&2
-      btrfs subvolume delete "''${old[@]}" "$received"
+      # --recursive: a team can make subvolumes in its home folder.
+      btrfs subvolume delete --recursive "''${old[@]}" "$received" \
+        || echo "team-restore: could not delete all old copies in /btrfs" >&2
       echo "team-restore: /home/team is restored from $(basename "$received")" >&2
     '';
   };
