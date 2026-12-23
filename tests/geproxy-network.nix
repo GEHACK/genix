@@ -49,6 +49,15 @@ let
         ipv4.addresses = lib.mkForce [ ];
       };
     };
+    # The clients announce cds.local; geproxy takes it from the admin network only.
+    services.avahi = {
+      enable = true;
+      hostName = "cds";
+      publish = {
+        enable = true;
+        addresses = true;
+      };
+    };
     environment.systemPackages = [
       pkgs.curl
       pkgs.dig
@@ -106,6 +115,7 @@ pkgs.testers.runNixOSTest {
             address = "10.0.0.1";
             subnet = "10.0.0.0/24";
             internet = "switchable";
+            mdns = false;
             dhcp.range = [
               "10.0.0.50"
               "10.0.0.250"
@@ -232,6 +242,12 @@ pkgs.testers.runNixOSTest {
       contest.fail(f"ping -c1 -W2 {admin_ip}")
       admin.succeed("curl -s --max-time 5 http://${upstreamIp}")
       assert admin.succeed("dig +short example.test").strip() == "${upstreamIp}"
+
+    with subtest("cds.local is taken from the admin network only"):
+      geproxy.wait_until_succeeds(f"resolvectl query -4 cds.local | grep -qF {admin_ip}", timeout=60)
+      admin.succeed("systemctl stop avahi-daemon.socket avahi-daemon.service")
+      geproxy.succeed("resolvectl flush-caches")
+      geproxy.fail("resolvectl query -4 cds.local")
 
     with subtest("contest internet is switchable, including upstream DNS"):
       contest.fail("curl -s --max-time 5 http://${upstreamIp}")

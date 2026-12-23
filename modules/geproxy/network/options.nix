@@ -75,6 +75,12 @@ let
           description = "Local domain answered from DHCP leases.";
         };
 
+        mdns = mkOption {
+          type = types.bool;
+          default = true;
+          description = "Whether geproxy uses `.local` names from this network.";
+        };
+
         pxe.enable = mkEnableOption "PXE boot into imaged";
 
         wifi = mkOption {
