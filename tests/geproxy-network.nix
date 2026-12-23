@@ -185,6 +185,11 @@ pkgs.testers.runNixOSTest {
         enable = true;
         settings.address = "/example.test/${upstreamIp}";
       };
+      # A download that never ends.
+      systemd.services.ticker = {
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig.ExecStart = "${pkgs.socat}/bin/socat TCP-LISTEN:9000,fork,reuseaddr EXEC:${pkgs.writeShellScript "ticks" "while echo tick; do sleep 0.1; done"}";
+      };
     };
   };
 
@@ -255,9 +260,17 @@ pkgs.testers.runNixOSTest {
       geproxy.succeed("enable-internet")
       contest.succeed("curl -s --max-time 5 http://${upstreamIp}")
       assert contest.succeed("dig +short example.test").strip() == "${upstreamIp}"
+      contest.succeed("systemd-run --unit=download ${pkgs.socat}/bin/socat -u TCP:${upstreamIp}:9000 CREATE:/tmp/ticks")
+      contest.wait_until_succeeds("test $(stat -c %s /tmp/ticks) -gt 20")
       geproxy.succeed("disable-internet contest")
       contest.fail("curl -s --max-time 5 http://${upstreamIp}")
       geproxy.fail("enable-internet admin")
+
+    with subtest("switching the internet off cuts a connection that is already open"):
+      contest.sleep(2)
+      before = contest.succeed("stat -c %s /tmp/ticks")
+      contest.sleep(3)
+      assert contest.succeed("stat -c %s /tmp/ticks") == before
 
     with subtest("wol finds the leased machines"):
       assert "Sent 2 WOL" in geproxy.succeed("wol")
