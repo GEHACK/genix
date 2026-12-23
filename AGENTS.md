@@ -45,7 +45,7 @@ nix build .#packages.x86_64-linux.teammachine-vm && ./result/bin/run-*-vm
 - **Contest languages only via `pkgs.contestToolchain`** (`modules/teammachine/languages.nix`). The judgehost builds its judging chroot from the teammachine's evaluated toolchain, so a plain `pkgs.<compiler>` silently differs from what the judge runs. Its compilers come from the `nixpkgs-toolchain` input, pinned to one nixpkgs commit so `nix flake update` never moves them; change a contest version by repinning that input or `teammachine.languages.kotlin.pin`.
 - **`users/` holds home-manager modules only.** System users live in `modules/users.nix` and `modules/<role>/users.nix`.
 - **`flake.nix` must stay a plain attrset with a literal `nixConfig`**: `modules/geproxy/build-host.nix` reads it with `import ../../flake.nix`.
-- **Leave as is**: `system.stateVersion = "25.11"` on every host (nixpkgs is 26.05, intentional), and inputs without `inputs.nixpkgs.follows` (adding it rebuilds that input against a different nixpkgs).
+- **Leave as is**: `system.stateVersion = "25.11"` on every host (nixpkgs is 26.11, intentional), and inputs without `inputs.nixpkgs.follows` (adding it rebuilds that input against a different nixpkgs).
 - **`scripts/*.sh`**: check an edit with `bash -n scripts/<file>` only. Never execute a script to test it.
 - `README.md` is stale in specifics (key holders, file paths, the teammachine firewall). Trust the source.
 - Commits follow Conventional Commits without a scope (`feat:`, `fix:`, `chore:`); the message is a single sentence (subject only, no body) and never carries a `Co-authored-by` trailer; branches are `<type>/<kebab-slug>`.
