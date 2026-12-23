@@ -285,6 +285,14 @@ pkgs.testers.runNixOSTest {
         return next(t["ip"] for t in state()["teams"] if t["id"] == team)
 
 
+      def history():
+        return json.loads(geproxy.succeed("backups history"))[0]
+
+
+      def output_of(record):
+        return geproxy.succeed(f"backups log {record['log']}")
+
+
       def marker(machine):
         return machine.succeed("cat /home/team/marker").strip()
 
@@ -345,12 +353,15 @@ pkgs.testers.runNixOSTest {
         seat2.succeed("grep -qx seat2 /home/team/.relinked")
         seat2.succeed("loginctl show-user team")
         assert domjudge_ip("1") == ip2
-        record = json.loads(geproxy.succeed("backups history"))[0]
+        record = history()
         assert record["result"] == "ok" and record["by"] == "test" and record["from"] == ip1, record
+        assert f"backups: restoring /home/team on {ip2}" in output_of(record), output_of(record)
 
       with subtest("an occupied seat is refused"):
         geproxy.fail(f"backups move 2 {ip2}")
         assert marker(seat2) == "one"
+        refused = history()
+        assert refused["result"] == "failed" and "belongs to Alpha" in output_of(refused), refused
 
       with subtest("rolling back, with a backup first"):
         write_marker(seat2, "two")
@@ -372,6 +383,10 @@ pkgs.testers.runNixOSTest {
         assert status == 3, output
         assert marker(seat1) == "three"
         assert team_ip("1") == ip1
+        # A backup in between does not forget that the seat still has to be assigned.
+        geproxy.succeed("backups now 1")
+        assert team_ip("1") == ip1
+        assert history()["action"] == "now" and history()["backup"] == listed("1")[-1], history()
         # The team is not on the old seat any more, whatever loom last said.
         write_marker(seat1, "four")
         geproxy.succeed("systemctl start backup-pull.service")
@@ -387,7 +402,7 @@ pkgs.testers.runNixOSTest {
         assert stations[ip2]["leftover"] == "Alpha", stations
         assert stations[ip1]["leftover"] is None, stations
         geproxy.succeed("install -m 0400 -o nobody /run/secrets/loom.authToken /tmp/token")
-        for command in ["state", "history", "team 1"]:
+        for command in ["state", "history", "team 1", f"log {history()['log']}"]:
           geproxy.succeed(f"su nobody -s /bin/sh -c 'LOOM_TOKEN_FILE=/tmp/token backups {command}'")
 
       with subtest("moving with a fresh backup of the old seat"):
@@ -403,6 +418,7 @@ pkgs.testers.runNixOSTest {
         geproxy.fail(f"backups rollback 1 {other}")
         geproxy.fail(f"backups move 1 {ip1} --backup '{original};id'")
         geproxy.fail("backups now '../1'")
+        geproxy.fail("backups log ../history.jsonl")
         assert marker(seat2) == "five"
     '';
 }
