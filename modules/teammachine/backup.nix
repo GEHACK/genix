@@ -8,6 +8,7 @@ let
   teamRestore = pkgs.writeShellApplication {
     name = "team-restore";
     runtimeInputs = [
+      pkgs.acl
       pkgs.btrfs-progs
       pkgs.coreutils
       pkgs.systemd
@@ -94,11 +95,15 @@ let
       # -R: a session leaves mounts such as .gvfs behind in the home folder.
       systemctl stop home-manager-team.service
       umount -R /home/team
-      mv /btrfs/team "/btrfs/team.replaced-$(date +%Y%m%dT%H%M%S)"
+      replaced="/btrfs/team.replaced-$(date +%Y%m%dT%H%M%S)"
+      mv /btrfs/team "$replaced"
       mv /btrfs/team.new /btrfs/team
       mount /home/team
       systemctl start home-manager-team.service \
         || echo "team-restore: home-manager failed, see journalctl -u home-manager-team" >&2
+      # Admins can get the old files back; an ACL, as they are the team's own.
+      setfacl -R -m g:wheel:rX "$replaced" \
+        || echo "team-restore: admins need sudo to read $replaced" >&2
       btrfs subvolume delete "''${old[@]}" "$received"
       echo "team-restore: /home/team is restored from $(basename "$received")" >&2
     '';
@@ -108,6 +113,10 @@ in
   options.teammachine.backup.enable = lib.mkEnableOption "the commands geproxy uses to pull /home/team backups from this machine and restore them";
 
   config = lib.mkIf config.teammachine.backup.enable {
+    # The old files a restore sets aside, maybe another team's, and the backup
+    # snapshots live here: not for the team. /home/team is mounted on its own.
+    systemd.tmpfiles.rules = [ "z /btrfs 0750 root wheel -" ];
+
     environment.systemPackages = [
       teamRestore
       pkgs.btrfs-progs

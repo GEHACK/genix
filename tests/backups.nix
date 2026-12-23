@@ -154,6 +154,10 @@ let
         uid = 1001;
         password = "team";
       };
+      users.users.admin = {
+        isNormalUser = true;
+        extraGroups = [ "wheel" ];
+      };
       users.users.root.openssh.authorizedKeys.keyFiles = [ (secrets + "/fanout.pub") ];
       services.openssh.enable = true;
 
@@ -365,10 +369,17 @@ pkgs.testers.runNixOSTest {
 
       with subtest("rolling back, with a backup first"):
         write_marker(seat2, "two")
+        # Only the team itself could read this, before admins are let in.
+        seat2.succeed("su team -c 'chmod 600 /home/team/marker'")
         before = len(listed("1"))
         geproxy.succeed(f"backups rollback 1 {original} --backup-first")
         assert marker(seat2) == "one"
         assert len(listed("1")) == before + 1, listed("1")
+        # The files set aside are for admins, not for whoever sits here next.
+        replaced = seat2.succeed("ls -d /btrfs/team.replaced-*").strip()
+        assert seat2.succeed(f"su admin -c 'cat {replaced}/marker'").strip() == "two"
+        seat2.fail(f"su team -c 'cat {replaced}/marker'")
+        seat2.fail("su team -c 'ls /btrfs'")
         geproxy.succeed(f"backups rollback 1 {listed('1')[-1]}")
         assert marker(seat2) == "two"
 

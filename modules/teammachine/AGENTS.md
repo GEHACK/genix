@@ -14,6 +14,7 @@ Applies to `modules/teammachine/`: the contestant laptop role. Single files are 
 - Build `contestToolchain` from `final.toolchainPkgs` (the `nixpkgs-toolchain` input, exposed by `packageOverlays` in `flake.nix`), never from `final` or `prev` directly: the system nixpkgs must not decide contest compiler versions. The kotlin pin is applied inside `contestToolchain`; `pkgs.kotlin` is the unpinned system one.
 - `contestToolchain.kotlin` is built with `jre = jdk` (the contest JDK 25); keep that override when changing `jdk`, or kotlin runs on a different JVM than javac.
 - Every attr of `contestToolchain` lands in the judge chroot (`modules/judgehost/chroot.nix` takes `lib.attrValues`, passed in by `flake.nix`). Adding or renaming an attr changes what the judge runs.
+- `backup.nix` keeps `/btrfs` at `0750 root:wheel`: it holds the home folders a restore sets aside (possibly another team's) and the backup snapshots. Never open it to `team`.
 - Keep the lockdown: `iwlwifi`/`btusb` blacklist and NetworkManager polkit deny (`networking.nix`), disabled sleep/suspend/hibernate targets (`desktop.nix`), `teammachine.usbguard.enable` (`usbguard.nix`, on in `hosts/teammachine/configuration.nix`), and `lockdown.nix` (polkit deny of login1 power actions and udisks2 for non-root, ignored power key, no automount, no log-out).
 
 ## Traps
