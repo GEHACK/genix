@@ -56,10 +56,12 @@ let
              --option require-sigs false --option connect-timeout 5 >/dev/null" \
             || echo "warn $host: substituting from ${cfg.cacheUrl} failed, copying over ssh" >&2
         ''}
+        activate="'$systemPath/bin/switch-to-configuration' '$action'"
+        case "$action" in
+          switch|boot) activate="nix-env -p /nix/var/nix/profiles/system --set '$systemPath' && $activate" ;;
+        esac
         if nix copy --to "ssh://$target" "$systemPath" \
-             && ssh ${lib.escapeShellArgs sshOpts} "$target" \
-                  "nix-env -p /nix/var/nix/profiles/system --set '$systemPath' \
-                   && '$systemPath/bin/switch-to-configuration' '$action'"; then
+             && ssh ${lib.escapeShellArgs sshOpts} "$target" "$activate"; then
           echo "ok   $host" >&2
         else
           echo "FAIL $host" >&2
@@ -90,6 +92,7 @@ let
     runtimeInputs = with pkgs; [
       nix
       coreutils
+      gawk
       gnugrep
     ];
     text = ''
@@ -144,7 +147,6 @@ let
             */nix/store/*nixos-system*) : ;;
             *) log "captured path doesn't look like a system closure: '$path' (cmd: $cmd)"; exit 1 ;;
           esac
-          printf '%s' "$path" > "$stateDir/pending"
           nix-env -p "$stateDir/profile" --set "$path" >/dev/null
           log "captured $path" ;;
 
@@ -152,14 +154,9 @@ let
           action="$(printf '%s' "$cmd" \
             | grep -oE 'switch-to-configuration[[:space:]]+[a-z-]+' \
             | awk '{print $2}' | head -n1 || true)"
-          [ -n "$action" ] || action="switch"
-          path="$(cat "$stateDir/pending" 2>/dev/null || true)"
-          if [ -z "$path" ]; then
-            path="$(printf '%s' "$cmd" \
-              | grep -oE '/nix/store/[^[:space:]"'"'"']+/bin/switch-to-configuration' \
-              | head -n1 || true)"
-            path="''${path%/bin/switch-to-configuration}"
-          fi
+          [ -n "$action" ] || { log "no action in: $cmd"; exit 1; }
+          # From this command, never remembered: `nixos-rebuild test` sends no nix-env --set first.
+          path="$(printf '%s' "$cmd" | grep -oE '/nix/store/[^[:space:]"'"'"']+-nixos-system-[^[:space:]"'"'"'/]+' | head -n1 || true)"
           case "$path" in
             */nix/store/*nixos-system*) : ;;
             *) log "no/invalid system path: '$path' (cmd: $cmd)"; exit 1 ;;
