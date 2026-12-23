@@ -38,9 +38,9 @@ let
     in
     [
       ''${iif} udp dport { 67, 68 } accept comment "dhcp"''
-      ''${iif} udp dport 5353 accept comment "mdns"''
       ''${iif} ip daddr ${net.address} meta l4proto { tcp, udp } th dport 53 accept comment "dns"''
     ]
+    ++ lib.optional net.mdns ''${iif} udp dport 5353 accept comment "mdns"''
     ++ lib.optional net.pxe.enable ''${iif} udp dport { 69, 49152-65535 } accept comment "pxe"''
     ++ allowRules iif name net.allow;
 

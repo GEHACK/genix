@@ -17,8 +17,8 @@ in
     description = ''
       Upstream Contest Data Server that `cds.gehack.nl` is proxied to.
 
-      The default is the mDNS name the CDS machine announces on the contest or
-      admin bridge, resolved by systemd-resolved on geproxy. The CDS therefore
+      The default is the mDNS name the CDS machine announces on the admin
+      bridge, resolved by systemd-resolved on geproxy. The CDS therefore
       needs no DHCP reservation and no rebuild when its address changes; it only
       needs the hostname `cds`.
 

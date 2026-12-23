@@ -44,6 +44,8 @@ in
           "imaged"
           "cache"
         ];
+        # The CDS is found as cds.local on the admin network, so names from this one are not used.
+        mdns = false;
         pxe.enable = true;
         domain = "contest.local";
         dhcp = {

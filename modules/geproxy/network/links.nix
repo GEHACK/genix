@@ -37,7 +37,7 @@ in
       lib.nameValuePair "40-${net.bridge}" {
         networkConfig = {
           ConfigureWithoutCarrier = true;
-          MulticastDNS = true;
+          MulticastDNS = net.mdns;
         };
         linkConfig.RequiredForOnline = "no";
       }
