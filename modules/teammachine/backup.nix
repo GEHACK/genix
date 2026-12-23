@@ -27,9 +27,10 @@ let
       logged_out() { ! logged_in; }
       greeter=nl.luukblankenstijn.loom.GreeterService
 
-      wait_for() {
-        for _ in {1..30}; do
-          "$@" >/dev/null 2>&1 && return 0
+      wait_for() { # <seconds> <command...>
+        local i
+        for ((i = 0; i < $1; i++)); do
+          "''${@:2}" >/dev/null 2>&1 && return 0
           sleep 1
         done
         return 1
@@ -43,9 +44,9 @@ let
         ;;
       --login)
         logged_in && exit 0
-        if wait_for busctl --system status "$greeter" \
+        if wait_for 30 busctl --system status "$greeter" \
           && busctl --system call "$greeter" /nl/luukblankenstijn/loom/GreeterService "$greeter" Login \
-          && wait_for logged_in; then
+          && wait_for 30 logged_in; then
           exit 0
         fi
         fail "the greeter did not log team in"
@@ -79,7 +80,11 @@ let
       # Also without a session, so that nobody logs in halfway.
       systemctl stop greetd
       loginctl terminate-user team 2>/dev/null || true
-      wait_for logged_out || fail "the team session does not end"
+      if ! wait_for 10 logged_out; then
+        # GNOME can sit out its stop timeout of 90 seconds; its files are replaced anyway.
+        loginctl kill-user team --signal=SIGKILL 2>/dev/null || true
+        wait_for 30 logged_out || fail "the team session does not end"
+      fi
       [ -n "$received" ] || exit 0
 
       shopt -s nullglob

@@ -26,6 +26,12 @@ let
         chmod 0400 $out/key.txt
       '';
 
+  # Like GNOME, slow to leave when asked politely.
+  stubbornSession = pkgs.writeShellScript "stubborn-session" ''
+    trap "" HUP TERM
+    exec ${pkgs.coreutils}/bin/sleep infinity
+  '';
+
   # Owns the greeter's D-Bus name and, on Login, has greetd start a session for team.
   stubGreeter =
     pkgs.writers.writePython3Bin "stub-greeter"
@@ -63,7 +69,7 @@ let
                 elif request["type"] == "start_session":
                     os._exit(0)
                 else:
-                    request = {"type": "start_session", "cmd": ["${pkgs.coreutils}/bin/sleep", "infinity"], "env": []}
+                    request = {"type": "start_session", "cmd": ["${stubbornSession}"], "env": []}
 
 
         class Greeter(ServiceInterface):
