@@ -11,10 +11,14 @@ let
   inherit (config.services.buildFanout) sshKeyFile;
   loom = config.services.loom-backend.listenAddress;
 
+  # ServerAlive: a machine that freezes halfway would otherwise hold its
+  # command, and with it the whole backup round, for hours.
   ssh = pkgs.writeShellScriptBin "ssh" ''
     exec ${lib.getExe pkgs.openssh} \
       -i ${sshKeyFile} \
       -o ConnectTimeout=5 \
+      -o ServerAliveInterval=10 \
+      -o ServerAliveCountMax=3 \
       -o BatchMode=yes \
       -o StrictHostKeyChecking=no \
       -o UserKnownHostsFile=/dev/null \
@@ -57,6 +61,13 @@ let
     }
   '';
 
+  # A line cut off by a full disk or a power cut must not take the others along.
+  readHistory = ''
+    read_history() {
+      { cat ${dir}/history.jsonl 2>/dev/null || true; } | jq -cR 'fromjson? // empty'
+    }
+  '';
+
   # Teams that were moved while loom could not record it: loom still has them in
   # one of the `from` seats, but their files are at `to`.
   pending = ''
@@ -80,6 +91,7 @@ let
     ];
     text = ''
       ${rpc}
+      ${readHistory}
 
       seat_map() {
         local contest id map
@@ -109,7 +121,7 @@ let
           --slurpfile stations <(printf '%s' "$stations") \
           --slurpfile inventory <(printf '%s' "$inventory") \
           --slurpfile map <(printf '%s' "$map") \
-          --argjson now "$(date +%s)" \
+          --arg now "$(date -Iseconds)" \
           '{
             loom: true,
             seen: $now,
@@ -130,13 +142,14 @@ let
       elif [ -r ${dir}/loom.json ]; then
         out=$(jq -c '.loom = false' ${dir}/loom.json)
       else
-        out='{"loom":false,"seen":0,"teams":[],"stations":[],"map":null}'
+        out='{"loom":false,"seen":null,"teams":[],"stations":[],"map":null}'
       fi
 
-      jq -c --slurpfile history <(cat ${dir}/history.jsonl 2>/dev/null) '${pending}
+      jq -c --slurpfile history <(read_history) '${pending}
         ($history | pending) as $moved
         | .teams |= map(. as $t
           | ([$moved[] | select(.team_id == $t.id and (.from | index([$t.ip])))] | first) as $m
+          | .unassigned = ($m != null)
           | if $m then .ip = $m.to else . end)' <<<"$out"
     '';
   };
@@ -155,6 +168,8 @@ let
       pkgs.zstd
     ];
     text = ''
+      ${readHistory}
+
       ip="''${1:-}"
       [[ $ip =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "backup-station: not an ip: $ip" >&2; exit 1; }
 
@@ -183,7 +198,7 @@ let
       404) team= ;;
       *) team=$(jq -r --arg ip "$ip" 'first(.teams[] | select(.ip == $ip) | .id) // empty' ${dir}/loom.json) || team= ;;
       esac
-      team=$({ cat ${dir}/history.jsonl 2>/dev/null || true; } | jq -rs --arg ip "$ip" --arg team "$team" '${pending}
+      team=$(read_history | jq -rs --arg ip "$ip" --arg team "$team" '${pending}
         pending as $moved
         | if $team == "" then [$moved[] | select(.to == $ip) | .team_id] | first // ""
           elif any($moved[]; .team_id == $team and .to != $ip and (.from | index([$ip]))) then ""
@@ -248,6 +263,7 @@ let
       shopt -s nullglob
 
       ${rpc}
+      ${readHistory}
 
       usage() {
         cat >&2 <<EOF
@@ -343,6 +359,8 @@ let
 
       record() {
         trap - EXIT
+        # Not glued to a line that was cut off.
+        [ -z "$(tail -c 1 ${dir}/history.jsonl 2>/dev/null)" ] || echo >>${dir}/history.jsonl
         jq -nc --arg time "$(date -Iseconds)" --arg by "$by" --arg action "$action" --arg team_id "$id" \
           --arg team "$team" --arg from "$current" --arg to "$to" --arg backup "$backup" --arg result "$result" \
           --arg log "$log" \
@@ -364,7 +382,7 @@ let
         seats=$(backup-seats)
         jq -nc \
           --slurpfile seats <(printf '%s' "$seats") \
-          --slurpfile history <(cat ${dir}/history.jsonl 2>/dev/null) \
+          --slurpfile history <(read_history) \
           --rawfile links <(find ${dir}/by-team -type l -printf '%f\t%l\n' 2>/dev/null) \
           --arg now "$(date +%Y%m%dT%H%M)" \
           '
@@ -460,7 +478,7 @@ let
         state
         ;;
       history)
-        { tail -n 100 ${dir}/history.jsonl 2>/dev/null || true; } | jq -sc reverse
+        read_history | tail -n 100 | jq -sc reverse
         ;;
       log)
         [[ $1 =~ ^[0-9]{8}T[0-9]{6}-[a-z]+-[0-9]+\.log$ ]] || fail "not a log: $1"

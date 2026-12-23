@@ -55,6 +55,8 @@ in
         Group = "stoelendans";
         Restart = "on-failure";
         RestartSec = 5;
+        # A deploy restarts the website; the `backups` commands it started go on.
+        KillMode = "process";
       };
     };
 
