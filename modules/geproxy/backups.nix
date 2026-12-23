@@ -385,10 +385,11 @@ let
           --slurpfile history <(read_history) \
           --rawfile links <(find ${dir}/by-team -type l -printf '%f\t%l\n' 2>/dev/null) \
           --arg now "$(date +%Y%m%dT%H%M)" \
+          --argjson disk_used "$(df --output=pcent ${dir} | tr -dc 0-9)" \
           '
           def secs: .[0:13] | strptime("%Y%m%dT%H%M") | mktime;
           ($links | split("\n") | map(select(. != "") | split("\t")) | sort_by(.[0]) | map({key: (.[0] | sub("\\.[^.]*$"; "")), value: (.[1] | ltrimstr("../"))}) | from_entries) as $latest
-          | $seats[0]
+          | $seats[0] + {$disk_used}
           | .teams |= map(. + (if $latest[.id] then {latest: $latest[.id], age: (($now | secs) - ($latest[.id] | split("team.")[1] | secs))} else {latest: null, age: null} end))
           | (.teams | map(select(.ip) | .ip)) as $taken
           | .stations |= map(. as $s | . + {leftover: (if ($taken | index($s.ip)) then null else ([$history[] | select(.result != "failed" and .action != "now" and (.from == $s.ip or .to == $s.ip))] | last | if . != null and .from == $s.ip and .to != $s.ip then .team else null end) end)})

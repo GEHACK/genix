@@ -427,6 +427,13 @@ pkgs.testers.runNixOSTest {
         assert history()["action"] == "now" and team_ip("1") == ip1, history()
         assert len(json.loads(geproxy.succeed("backups history"))) == lines + 1
 
+      with subtest("the state says how full the disk is"):
+        assert state()["disk_used"] < 50, state()
+        free = int(geproxy.succeed("df --output=avail -B1 /srv/backups | tail -1"))
+        geproxy.succeed(f"fallocate -l {free * 93 // 100} /srv/backups/fill && sync")
+        assert state()["disk_used"] >= 90, state()
+        geproxy.succeed("rm /srv/backups/fill && sync")
+
       with subtest("a seat that still holds the files of a team that left"):
         stations = {s["ip"]: s for s in state()["stations"]}
         assert stations[ip2]["leftover"] == "Alpha", stations
