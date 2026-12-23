@@ -343,6 +343,12 @@
           sopsModule = sops-nix.nixosModules.sops;
           inherit (nixpkgs) lib;
         };
+        backups = import ./tests/backups.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          sopsModule = sops-nix.nixosModules.sops;
+          inherit (nixpkgs) lib;
+          inherit loom;
+        };
       };
     };
 }
