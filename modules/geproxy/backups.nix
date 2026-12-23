@@ -483,9 +483,17 @@ let
         [ -z "$other" ] || fail "$to belongs to $other"
         ssh -n "root@$to" test -d /btrfs/team || fail "$to is not reachable"
 
+        # A crashed machine cannot give a fresh backup, which must not stop the move.
+        unreachable=""
+        if [ -n "$fresh" ] && { [ -z "$current" ] || ! ssh -n "root@$current" true; }; then
+          unreachable="backups: warning: the old seat ''${current:+$current }is not reachable, so the latest backup is used instead of a fresh one"
+          echo "$unreachable"
+          fresh=""
+        fi
+
         if [ -n "$fresh" ]; then
-          no_fresh="no fresh backup of ''${current:-the old seat}, nothing was moved; use the latest backup instead"
-          [ -n "$current" ] || fail "$no_fresh"
+          # It answers, so it may hold newer work: stop rather than leave that behind.
+          no_fresh="no fresh backup of $current, nothing was moved; use the latest backup instead"
           echo "backups: logging out $current and backing it up"
           ssh -n "root@$current" team-restore --logout || fail "$no_fresh"
           backup-station "$current" || fail "$no_fresh"
@@ -508,6 +516,8 @@ let
           echo "backups: the files are on $to, but the seat is not assigned: run backups assign $id $to" >&2
         fi
         [ -z "$login" ] || log_in "$to"
+        # Again at the end, where it is not missed.
+        [ -z "$unreachable" ] || echo "$unreachable"
         ;;
       rollback)
         team="" current="" result=failed
