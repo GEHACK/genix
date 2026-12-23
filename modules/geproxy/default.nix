@@ -15,9 +15,9 @@ let
 in
 {
   imports = [
+    ../grub-efi.nix
     ./backups.nix
     ./balloons.nix
-    ./boot.nix
     ./build-host.nix
     ./cache.nix
     ./cds.nix

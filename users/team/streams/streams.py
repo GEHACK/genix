@@ -295,9 +295,6 @@ async def stop_pipelines(app):
     if tasks:
         await asyncio.gather(*tasks, return_exceptions=True)
 
-    for pipeline in app.get("pipelines", []):
-        pipeline.set_state(Gst.State.NULL)
-
 
 def terminate(*_):
     print("Terminating stream service...", flush=True)

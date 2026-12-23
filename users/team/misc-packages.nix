@@ -19,22 +19,12 @@
       tmux
       screen
 
-      # CLI downloading
-      wget
-
       # Zipping and unzipping
-      zip
-      unzip
       p7zip
 
       # Monitoring
-      btop
-      htop
       iotop
       sysstat
-
-      # Version control
-      git
 
       # ICPC WF image
       gnumake
