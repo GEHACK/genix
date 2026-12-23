@@ -47,13 +47,19 @@ let
   uplinkSet = "{ ${lib.concatMapStringsSep ", " (i: ''"${i}"'') ([ uplink.interface ] ++ uplink.fallback)} }";
 
   forward =
-    name: net:
-    let
-      toUplink = ''iifname "${net.bridge}" oifname ${uplinkSet}'';
-    in
+    _: net:
     map (peer: ''iifname "${net.bridge}" oifname "${networks.${peer}.bridge}" accept'') net.reach
-    ++ lib.optional (net.internet == "always") "${toUplink} accept"
-    ++ lib.optional (net.internet == "switchable") "${toUplink} jump ${name}_inet";
+    ++ lib.optional (net.internet == "always") ''iifname "${net.bridge}" oifname ${uplinkSet} accept'';
+
+  # Ahead of the established rule, so switching off also cuts connections that are already open.
+  switchable =
+    name: net:
+    lib.optionals (net.internet == "switchable") [
+      ''iifname "${net.bridge}" oifname ${uplinkSet} jump ${name}_inet''
+      ''iifname "${net.bridge}" oifname ${uplinkSet} drop''
+      ''iifname ${uplinkSet} oifname "${net.bridge}" ct state established,related jump ${name}_inet''
+      ''iifname ${uplinkSet} oifname "${net.bridge}" drop''
+    ];
 
   upstreamDns =
     name: net:
@@ -107,8 +113,9 @@ in
         chain forward {
           type filter hook forward priority 0; policy drop;
 
-          ct state established,related accept
           ct state invalid drop
+          ${rules switchable networks}
+          ct state established,related accept
 
           ${rules forward networks}
         }
